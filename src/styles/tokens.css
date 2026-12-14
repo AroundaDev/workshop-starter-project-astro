@@ -40,7 +40,8 @@
   --color-ink-border: rgb(21 23 28 / 0.16);      /* рамка контурної кнопки */
   --color-ink-faint: rgb(21 23 28 / 0.06);       /* найтонша рамка */
   --color-ink-track: rgb(21 23 28 / 0.1);        /* доріжка прогрес-бару */
-  --color-on-ink-muted: #c9cbd1;                 /* бліде на графітовому (час у слоті календаря) */
+  --color-on-ink-muted: #c9cbd1;
+  --color-ink-shade: rgb(21 23 28 / 0.28);       /* затемнення низу фото («How it works») */                 /* бліде на графітовому (час у слоті календаря) */
 
   /* Фони аватарок з ініціалами */
   --color-avatar-1: #d6d5cf;     /* за замовчуванням */
@@ -179,6 +180,11 @@
   --size-call-card: 420px;       /* макс. ширина картки дзвінка в hero */
   --size-logo-cell: 96px;        /* висота клітинки логотипа */
   --size-logo-cell-sm: 72px;     /* те саме на мобайлі */
+  --size-field-label: 88px;      /* колонка підпису в картці «How it works» */
+  --size-field-label-sm: 72px;   /* те саме на мобайлі */
+  --size-step-dot: 9px;          /* крапка кроку на лінії прогресу */
+  --size-switch-w: 36px;         /* перемикач */
+  --size-switch-h: 20px;
 
   /* Шапка і мобільне меню */
   --size-header: 72px;           /* висота шапки */
@@ -187,6 +193,8 @@
   --size-burger-gap: 3.5px;      /* відстань риски від центру */
   --font-size-menu-link: clamp(36px, 9vw, 56px); /* посилання в мобільному меню */
   --opacity-hover: 0.6;          /* посилання при наведенні */
+  --opacity-idle: 0.38;          /* неактивний крок «How it works» */
+  --opacity-idle-hover: 0.8;     /* неактивний крок при наведенні */
   --z-header: 40;
   --z-menu: 60;
 
