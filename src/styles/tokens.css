@@ -181,6 +181,7 @@
   --border-width: 1px;
   --border-width-mark: 1.25px;
   --border-width-strong: 1.5px;  /* риски бургера і плюса у FAQ */
+  --underline-offset: 4px;       /* відступ підкреслення в посиланнях у тексті */
 
   /* Висоти блоків сторінки */
   --size-bento-row: 296px;       /* рядок плиток у hero */
