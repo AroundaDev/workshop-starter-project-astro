@@ -1,0 +1,84 @@
+---
+/*
+ * IconButton — кругла біла кнопка з однією іконкою (стрілки слайдера, «далі»).
+ * При наведенні іконка трохи зсувається в напрямку стрілки.
+ *
+ * Використання:
+ *   <IconButton icon="arrow-right" label="Next reviews" />
+ *   <IconButton icon="arrow-left" label="Previous reviews" disabled />
+ *   <IconButton icon="arrow-up-right" label="Open" href="/case" />
+ */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+	icon: IconName;
+	/** Обов'язковий підпис для екранних читалок: тексту на кнопці немає */
+	label: string;
+	href?: string;
+	type?: 'button' | 'submit' | 'reset';
+	disabled?: boolean;
+	class?: string;
+	[key: string]: unknown;
+}
+
+const { icon, label, href, type = 'button', disabled = false, class: className, ...rest } = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+// куди «тягнеться» іконка при наведенні
+const direction = icon === 'arrow-left' ? 'back' : icon === 'arrow-up-right' ? 'diag' : 'forward';
+---
+
+<Tag
+	class:list={['circle-btn', `circle-btn--${direction}`, className]}
+	href={href}
+	type={href ? undefined : type}
+	disabled={href ? undefined : disabled}
+	aria-label={label}
+	{...rest}
+>
+	<Icon name={icon} />
+</Tag>
+
+<style>
+	.circle-btn {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: var(--size-control-sm);
+		height: var(--size-control-sm);
+		border: 0;
+		border-radius: 50%;
+		background: var(--color-white);
+		color: var(--color-text);
+		font-size: var(--size-icon-md);
+		text-decoration: none;
+		cursor: pointer;
+	}
+
+	.circle-btn :global(.icon) {
+		transition: transform var(--duration-slow) var(--ease-p3);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.circle-btn--forward:hover :global(.icon) {
+			transform: translateX(var(--motion-nudge));
+		}
+
+		.circle-btn--back:hover :global(.icon) {
+			transform: translateX(calc(-1 * var(--motion-nudge)));
+		}
+
+		.circle-btn--diag:hover :global(.icon) {
+			transform: translate(calc(var(--motion-nudge) * 0.67), calc(var(--motion-nudge) * -0.67));
+		}
+	}
+
+	.circle-btn:disabled {
+		opacity: 0.4;
+		cursor: default;
+	}
+
+	.circle-btn:disabled :global(.icon) {
+		transform: none;
+	}
+</style>

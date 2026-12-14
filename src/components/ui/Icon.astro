@@ -1,0 +1,74 @@
+---
+/*
+ * Icon — іконка з набору Phosphor Light (той самий, що в дизайні).
+ * Іконка — це символ спеціального шрифту, тому вона береться в колір тексту.
+ *
+ * Використання:
+ *   <Icon name="arrow-up-right" />
+ *   <Icon name="check" size="lg" label="Done" />   ← label, якщо іконка щось означає сама по собі
+ */
+const glyphs = {
+	'arrow-left': 0xe058,
+	'arrow-right': 0xe06c,
+	'arrow-up-right': 0xe092,
+	'arrows-clockwise': 0xe094,
+	'calendar-check': 0xe712,
+	'chat-text': 0xe17a,
+	check: 0xe182,
+	'credit-card': 0xe1d2,
+	phone: 0xe3b8,
+	'play-circle': 0xe3d2,
+	plus: 0xe3d4,
+} as const;
+
+export type IconName = keyof typeof glyphs;
+
+interface Props {
+	name: IconName;
+	/** sm = 16px, md = 18px, lg = 20px. Без size іконка такого ж розміру, як текст поруч */
+	size?: 'sm' | 'md' | 'lg' | 'inherit';
+	/** Текст для екранних читалок. Без нього іконка вважається декоративною */
+	label?: string;
+	class?: string;
+}
+
+const { name, size = 'inherit', label, class: className } = Astro.props;
+---
+
+<i
+	class:list={['icon', `icon--${size}`, className]}
+	aria-hidden={label ? undefined : 'true'}
+	aria-label={label}
+	role={label ? 'img' : undefined}
+>{String.fromCodePoint(glyphs[name])}</i>
+
+<style>
+	.icon {
+		display: inline-block;
+		flex: none;
+		font-family: var(--font-icon);
+		font-style: normal;
+		font-weight: normal;
+		line-height: var(--line-height-none);
+		letter-spacing: normal;
+		text-transform: none;
+		speak: never;
+		-webkit-font-smoothing: antialiased;
+	}
+
+	.icon--sm {
+		font-size: var(--size-icon-sm);
+	}
+
+	.icon--md {
+		font-size: var(--size-icon-md);
+	}
+
+	.icon--lg {
+		font-size: var(--size-icon-lg);
+	}
+
+	.icon--inherit {
+		font-size: inherit;
+	}
+</style>

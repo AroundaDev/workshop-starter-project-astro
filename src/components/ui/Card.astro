@@ -1,0 +1,119 @@
+---
+/*
+ * Card — базова картка-«плитка» з радіусом 8px. Вміст передається всередину (slot).
+ *
+ * Фон (variant):
+ *   surface — сірий (за замовчуванням: тарифи, відгуки, панелі)
+ *   raised  — майже білий (картка всередині сірої плитки)
+ *   dark    — графітовий (темні плитки, статистика)
+ *   blush   — ніжно-кораловий (виділений тариф)
+ *   glass   — напівпрозоре скло (поверх фото)
+ *
+ * Відступи всередині (padding):
+ *   none — 0 (для фото на всю картку)
+ *   md   — 16px
+ *   lg   — 24px на мобайлі, 32px від планшета (за замовчуванням)
+ *
+ * Використання:
+ *   <Card><h3>Starter</h3>...</Card>
+ *   <Card variant="dark" lift as="article">...</Card>
+ *   <Card variant="raised" padding="md">...</Card>
+ */
+interface Props {
+	variant?: 'surface' | 'raised' | 'dark' | 'blush' | 'glass';
+	padding?: 'none' | 'md' | 'lg';
+	/** Картка трохи піднімається при наведенні */
+	lift?: boolean;
+	/** Який HTML-тег використати (article для відгуків, li для списків тощо) */
+	as?: 'div' | 'article' | 'section' | 'li' | 'figure' | 'aside';
+	class?: string;
+	[key: string]: unknown;
+}
+
+const {
+	variant = 'surface',
+	padding = 'lg',
+	lift = false,
+	as: Tag = 'div',
+	class: className,
+	...rest
+} = Astro.props;
+---
+
+<Tag
+	class:list={['card', `card--${variant}`, `card--pad-${padding}`, { 'card--lift': lift }, className]}
+	{...rest}
+>
+	<slot />
+</Tag>
+
+<style>
+	.card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+		min-width: 0;
+		margin: 0;
+		overflow: hidden;
+		border-radius: var(--radius-md);
+	}
+
+	/* ---------- Фони ---------- */
+	.card--surface {
+		background: var(--color-surface);
+		color: var(--color-text);
+	}
+
+	.card--raised {
+		background: var(--color-raised);
+		color: var(--color-text);
+	}
+
+	.card--dark {
+		background: var(--color-dark-bg);
+		color: var(--color-dark-text);
+	}
+
+	.card--blush {
+		background: var(--color-blush);
+		color: var(--color-text);
+	}
+
+	.card--glass {
+		background: var(--color-glass-panel);
+		color: var(--color-text);
+		-webkit-backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
+		backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
+	}
+
+	/* ---------- Відступи (mobile-first) ---------- */
+	.card--pad-none {
+		padding: 0;
+	}
+
+	.card--pad-md {
+		padding: var(--space-4);
+	}
+
+	.card--pad-lg {
+		padding: var(--space-5);
+	}
+
+	@media (min-width: 768px) {
+		.card--pad-lg {
+			padding: var(--space-6);
+		}
+	}
+
+	/* ---------- Підйом при наведенні (без тіні — так у дизайні) ---------- */
+	.card--lift {
+		transition: transform var(--duration-slow) var(--ease-p3);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.card--lift:hover {
+			transform: translateY(var(--motion-lift));
+		}
+	}
+</style>

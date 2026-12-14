@@ -1,61 +1,168 @@
 /*
- * ДИЗАЙН-ТОКЕНИ
- * Єдине джерело кольорів, шрифтів, відступів і радіусів проєкту.
- * Значення нижче — тимчасові заглушки. Їх замінимо на Figma variables.
+ * ДИЗАЙН-ТОКЕНИ — Nora · «Ink & Coral»
+ * Джерело: design/nora-landing-motion.html (блок «0. Tokens» + шари анімації v2/v3).
+ * Єдине джерело кольорів, шрифтів, відступів, радіусів і тіней проєкту.
  * У компонентах використовуємо ТІЛЬКИ ці змінні: var(--color-text) тощо.
  */
 
 :root {
-  /* ---------- Кольори ---------- */
-  --color-bg: #ffffff;              /* фон сторінки */
-  --color-surface: #f5f5f5;         /* фон карток, блоків */
-  --color-text: #111111;            /* основний текст */
-  --color-text-muted: #666666;      /* другорядний текст */
-  --color-primary: #3b5bfd;         /* акцент: кнопки, посилання */
-  --color-primary-hover: #2a46d6;   /* акцент при наведенні */
-  --color-on-primary: #ffffff;      /* текст на акцентному фоні */
-  --color-border: #e0e0e0;          /* рамки, роздільники */
-  --color-error: #d92d20;           /* помилки */
-  --color-success: #12b76a;         /* успіх */
+  /* ================= Кольори ================= */
 
-  /* ---------- Шрифти ---------- */
-  --font-family-base: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-family-heading: var(--font-family-base);
+  /* Світла тема (основна) */
+  --color-bg: #f4f4f1;            /* фон сторінки */
+  --color-surface: #e9e9e5;       /* фон карток, плиток, табів */
+  --color-raised: #fbfbf9;        /* «піднята» картка всередині плитки */
+  --color-line: #dadad4;          /* рамки, роздільники */
+  --color-text: #15171c;          /* графіт: головний колір, кнопки, дані */
+  --color-text-muted: #5f616a;    /* другорядний текст (контраст 5.6:1) */
+  --color-ink-hi: #2a2c33;        /* верх градієнта головної кнопки */
+  --color-white: #ffffff;         /* білі кнопки, кружечки зі стрілкою */
 
-  --font-size-xs: 0.75rem;   /* 12px */
-  --font-size-sm: 0.875rem;  /* 14px */
-  --font-size-md: 1rem;      /* 16px */
-  --font-size-lg: 1.25rem;   /* 20px */
-  --font-size-xl: 1.5rem;    /* 24px */
-  --font-size-2xl: 2rem;     /* 32px */
-  --font-size-3xl: 2.5rem;   /* 40px */
+  /* Корал — тільки акценти: «квітка», виділений тариф, фінальний блок, маркер */
+  --color-coral: #ff6a55;
+  --color-peach: #ffa07a;
+  --color-blush: #ffd9c7;
+  --color-marker: rgb(255 106 85 / 0.3);
 
+  /* Темна тема (темні плитки, футер) */
+  --color-dark-bg: #15171c;
+  --color-dark-surface: #1f2128;
+  --color-dark-line: #2e3038;
+  --color-dark-text: #f4f4f1;
+  --color-dark-text-muted: #9a9ca3;
+
+  /* Напівпрозорі («скляні») фони і рамки */
+  --color-glass-chip: rgb(255 255 255 / 0.78);   /* чіп поверх фото */
+  --color-glass-status: rgb(255 255 255 / 0.66); /* рядок статусу */
+  --color-glass-tag: rgb(255 255 255 / 0.75);    /* мітка в рядку статусу */
+  --color-glass-panel: rgb(251 251 249 / 0.86);  /* скляна картка на фото */
+  --color-glass-header: rgb(244 244 241 / 0.88); /* шапка при скролі */
+  --color-ink-border: rgb(21 23 28 / 0.16);      /* рамка контурної кнопки */
+  --color-ink-faint: rgb(21 23 28 / 0.06);       /* найтонша рамка */
+  --color-ink-track: rgb(21 23 28 / 0.1);        /* доріжка прогрес-бару */
+
+  /* ================= Шрифти ================= */
+  --font-display: 'Newsreader', Georgia, serif;                         /* заголовки */
+  --font-text: 'Inter', ui-sans-serif, system-ui, sans-serif;           /* текст */
+  --font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', monospace; /* мітки */
+  --font-icon: 'Phosphor-Light';                                        /* іконки */
+
+  /* Розміри тексту. Великі — «гумові»: плавно ростуть між мобайлом і десктопом */
+  --font-size-wordmark: clamp(64px, 18vw, 320px);            /* величезне NORA у футері */
+  --font-size-h1: clamp(40px, 1.6rem + 3.8vw, 88px);
+  --font-size-h2: clamp(28px, 1.35rem + 2.3vw, 56px);
+  --font-size-manifesto: clamp(24px, 1.1rem + 2vw, 48px);
+  --font-size-stat: clamp(48px, 2rem + 2.4vw, 72px);         /* великі цифри: 24/7 */
+  --font-size-quote: clamp(22px, 1.1rem + 0.8vw, 28px);      /* цитата у відгуку */
+  --font-size-h3: clamp(20px, 1.1rem + 0.5vw, 24px);
+  --font-size-lead: clamp(16px, 0.95rem + 0.3vw, 20px);      /* підзаголовок */
+
+  --font-size-price: 4rem;      /* 64px — ціна тарифу */
+  --font-size-metric: 3.5rem;   /* 56px — метрика у відгуку */
+  --font-size-number: 2rem;     /* 32px — число в картці */
+  --font-size-logo: 1.75rem;    /* 28px — логотип */
+  --font-size-xl: 1.25rem;      /* 20px — заголовок тарифу */
+  --font-size-lg: 1.125rem;     /* 18px — питання FAQ, кроки */
+  --font-size-body: 1rem;       /* 16px — основний текст */
+  --font-size-button: 0.9375rem;/* 15px — кнопка, пункти списків */
+  --font-size-small: 0.875rem;  /* 14px — дрібний текст, маленька кнопка */
+  --font-size-caption: 0.8125rem; /* 13px — підписи, копірайт */
+  --font-size-label: 0.75rem;   /* 12px — мітки, чіпи */
+  --font-size-micro: 0.6875rem; /* 11px — моно-бейджі */
+
+  --font-weight-light: 300;     /* заголовки Newsreader */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
-  --font-weight-bold: 700;
 
-  --line-height-tight: 1.2;
-  --line-height-base: 1.5;
+  --line-height-none: 1;
+  --line-height-display: 1.04;  /* h1 */
+  --line-height-heading: 1.08;  /* h2 */
+  --line-height-snug: 1.15;     /* маніфест */
+  --line-height-label: 1.2;
+  --line-height-title: 1.25;    /* h3, цитати */
+  --line-height-lead: 1.5;
+  --line-height-body: 1.55;
 
-  /* ---------- Відступи ---------- */
-  --space-2xs: 0.25rem;  /* 4px */
-  --space-xs: 0.5rem;    /* 8px */
-  --space-sm: 0.75rem;   /* 12px */
-  --space-md: 1rem;      /* 16px */
-  --space-lg: 1.5rem;    /* 24px */
-  --space-xl: 2rem;      /* 32px */
-  --space-2xl: 3rem;     /* 48px */
-  --space-3xl: 4rem;     /* 64px */
+  --letter-spacing-wordmark: -0.045em;
+  --letter-spacing-tightest: -0.03em; /* ціни, цифри */
+  --letter-spacing-display: -0.025em; /* h1 */
+  --letter-spacing-tight: -0.02em;    /* h2, маніфест */
+  --letter-spacing-snug: -0.01em;     /* h3 */
+  --letter-spacing-button: -0.005em;
+  --letter-spacing-label: 0.06em;     /* моно-мітки великими літерами */
 
-  /* ---------- Радіуси ---------- */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 16px;
-  --radius-full: 9999px;
+  /* ================= Відступи (крок 4px) ================= */
+  --space-1: 0.25rem;  /* 4px */
+  --space-2: 0.5rem;   /* 8px */
+  --space-3: 0.75rem;  /* 12px */
+  --space-4: 1rem;     /* 16px */
+  --space-5: 1.5rem;   /* 24px */
+  --space-6: 2rem;     /* 32px */
+  --space-7: 2.5rem;   /* 40px */
+  --space-8: 3rem;     /* 48px */
+  --space-9: 4rem;     /* 64px */
+  --space-10: 5rem;    /* 80px */
+  --space-11: 6rem;    /* 96px */
+  --space-12: 7.5rem;  /* 120px */
+  --space-13: 10rem;   /* 160px */
 
-  /* ---------- Сітка ---------- */
-  --container-max-width: 1200px;
-  --container-padding: var(--space-md);
+  /* ================= Сітка ================= */
+  --container-max-width: 1280px;
+  --gutter-x: clamp(20px, 6vw - 6px, 80px);           /* бокові поля сторінки */
+  --col-gap: clamp(12px, 0.5rem + 1vw, 24px);         /* проміжок між колонками */
+  --section-y: clamp(104px, 5rem + 7vw, 208px);       /* відступ між секціями (v3) */
+
+  /* ================= Радіуси ================= */
+  --radius-xs: 2px;     /* прогрес-бар, маркер */
+  --radius-sm: 4px;     /* статус-мітка, слот календаря */
+  --radius-md: 8px;     /* картки, плитки, бульбашки */
+  --radius-lg: 24px;    /* вертикальний блок табів */
+  --radius-full: 999px; /* кнопки, чіпи, таби */
+
+  /* ================= Тіні ================= */
+  /* Дизайн майже без тіней: картки при наведенні піднімаються, а не тінять */
+  --shadow-button-primary:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 6px 16px rgb(21 23 28 / 0.18);                     /* об'єм головної кнопки */
+  --shadow-outline: inset 0 0 0 1px var(--color-ink-border);   /* контурна кнопка */
+  --shadow-outline-strong: inset 0 0 0 1px var(--color-text);  /* контур при наведенні */
+  --shadow-outline-line: inset 0 0 0 1px var(--color-line);    /* біла кнопка при наведенні */
+  --shadow-hairline: 0 0 0 1px var(--color-ink-faint);         /* плаваюча навігація */
+  --shadow-header: 0 1px 0 var(--color-line);                  /* лінія під шапкою */
+  --shadow-avatar-ring: 0 0 0 2px var(--color-bg);             /* кільце між аватарами */
+
+  /* ================= Розмиття (скло) ================= */
+  --blur-sm: 10px;
+  --blur-md: 12px;
+  --blur-lg: 16px;
+
+  /* ================= Розміри елементів ================= */
+  --size-control-md: 48px;   /* звичайна кнопка */
+  --size-control-sm: 40px;   /* маленька кнопка, кружечок зі стрілкою */
+  --size-row: 44px;          /* рядок статусу, бургер */
+  --size-avatar: 36px;
+  --size-pill: 28px;         /* бейджі й чіпи */
+  --size-icon-lg: 20px;
+  --size-icon-md: 18px;
+  --size-icon-sm: 16px;
+  --size-mark: 7px;          /* ромбик у мітці секції */
+  --size-dot: 6px;           /* «живий» кружечок */
+  --border-width: 1px;
+  --border-width-mark: 1.25px;
+
+  /* ================= Рух ================= */
+  --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-p3: cubic-bezier(0.215, 0.61, 0.355, 1);   /* power3.out, без «пружини» */
+
+  --duration-fast: 200ms;    /* натискання кнопки */
+  --duration-base: 250ms;    /* підсвітка при наведенні */
+  --duration-slow: 500ms;    /* підйом картки, стрілка в кнопці */
+  --duration-pulse: 2s;      /* пульс «живого» кружечка */
+
+  --motion-press-scale: 0.98;  /* кнопка при натисканні */
+  --motion-nudge: 3px;         /* стрілка зсувається при наведенні */
+  --motion-lift: -4px;         /* картка піднімається при наведенні */
 }
 
 /*

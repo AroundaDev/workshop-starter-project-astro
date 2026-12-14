@@ -8,6 +8,7 @@
  *     ...секції сторінки...
  *   </BaseLayout>
  */
+import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -26,6 +27,8 @@ const { title = 'Workshop Astro Starter', description = '' } = Astro.props;
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{title}</title>
 		{description && <meta name="description" content={description} />}
+		<link rel="preload" href="/fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin />
+		<link rel="preload" href="/fonts/newsreader-roman.woff2" as="font" type="font/woff2" crossorigin />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />

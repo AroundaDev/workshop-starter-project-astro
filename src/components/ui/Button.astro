@@ -1,0 +1,213 @@
+---
+/*
+ * Button — кнопка-«пігулка».
+ * Якщо передати href, це посилання (<a>), інакше — звичайна кнопка (<button>).
+ *
+ * Варіанти (variant):
+ *   primary — графітова з легким об'ємом (головна дія)
+ *   quiet   — біла (другорядна дія)
+ *   outline — прозора з тонкою рамкою
+ *
+ * Використання:
+ *   <Button href="#pricing" arrow>Start free trial</Button>
+ *   <Button variant="quiet" icon="play-circle">Hear a call</Button>
+ *   <Button size="sm">Start free trial</Button>
+ *   <Button variant="outline" fullWidth>Choose plan</Button>
+ */
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+	variant?: 'primary' | 'quiet' | 'outline';
+	size?: 'md' | 'sm';
+	href?: string;
+	type?: 'button' | 'submit' | 'reset';
+	/** Біле коло зі стрілкою праворуч (як у головній кнопці hero) */
+	arrow?: boolean;
+	/** Іконка перед текстом */
+	icon?: IconName;
+	/** Розтягнути на всю ширину батьківського блоку */
+	fullWidth?: boolean;
+	disabled?: boolean;
+	class?: string;
+	[key: string]: unknown;
+}
+
+const {
+	variant = 'primary',
+	size = 'md',
+	href,
+	type = 'button',
+	arrow = false,
+	icon,
+	fullWidth = false,
+	disabled = false,
+	class: className,
+	...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const classes = [
+	'btn',
+	`btn--${variant}`,
+	`btn--${size}`,
+	{ 'btn--arrow': arrow, 'btn--full': fullWidth },
+	className,
+];
+---
+
+<Tag
+	class:list={classes}
+	href={href}
+	type={href ? undefined : type}
+	disabled={href ? undefined : disabled}
+	aria-disabled={href && disabled ? 'true' : undefined}
+	{...rest}
+>
+	{icon && <Icon name={icon} size="md" />}
+	<slot />
+	{
+		arrow && (
+			<span class="btn__icon" aria-hidden="true">
+				<Icon name="arrow-up-right" />
+				<Icon name="arrow-up-right" />
+			</span>
+		)
+	}
+</Tag>
+
+<style>
+	.btn {
+		--h: var(--size-control-md);
+		position: relative;
+		isolation: isolate;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-2);
+		height: var(--h);
+		padding: 0 var(--space-5);
+		border: 0;
+		border-radius: var(--radius-full);
+		font-family: var(--font-text);
+		font-size: var(--font-size-button);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--line-height-none);
+		letter-spacing: var(--letter-spacing-button);
+		text-decoration: none;
+		white-space: nowrap;
+		cursor: pointer;
+		transition: transform var(--duration-fast) var(--ease-out);
+	}
+
+	.btn:active {
+		transform: scale(var(--motion-press-scale));
+	}
+
+	.btn:disabled,
+	.btn[aria-disabled='true'] {
+		opacity: 0.4;
+		cursor: default;
+		pointer-events: none;
+	}
+
+	/* Шар, що проявляється при наведенні */
+	.btn::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		border-radius: inherit;
+		opacity: 0;
+		transition: opacity var(--duration-base) var(--ease-soft);
+	}
+
+	.btn:hover::after {
+		opacity: 1;
+	}
+
+	/* ---------- Розміри ---------- */
+	.btn--sm {
+		--h: var(--size-control-sm);
+		padding: 0 var(--space-4);
+		font-size: var(--font-size-small);
+	}
+
+	.btn--full {
+		width: 100%;
+	}
+
+	/* ---------- primary: графіт з об'ємом ---------- */
+	.btn--primary {
+		color: var(--color-white);
+		background: linear-gradient(180deg, var(--color-ink-hi) 0%, var(--color-dark-bg) 100%);
+		box-shadow: var(--shadow-button-primary);
+	}
+
+	.btn--primary::after {
+		background: var(--color-white);
+	}
+
+	.btn--primary:hover::after {
+		opacity: 0.07;
+	}
+
+	/* ---------- quiet: біла ---------- */
+	.btn--quiet {
+		color: var(--color-text);
+		background: var(--color-white);
+	}
+
+	.btn--quiet::after {
+		box-shadow: var(--shadow-outline-line);
+	}
+
+	/* ---------- outline: тонка рамка ---------- */
+	.btn--outline {
+		color: var(--color-text);
+		background: transparent;
+		box-shadow: var(--shadow-outline);
+	}
+
+	.btn--outline::after {
+		box-shadow: var(--shadow-outline-strong);
+	}
+
+	/* ---------- Стрілка в білому колі ---------- */
+	.btn--arrow {
+		gap: var(--space-3);
+		padding-right: calc(var(--space-3) / 2);
+	}
+
+	.btn__icon {
+		position: relative;
+		display: grid;
+		place-items: center;
+		width: calc(var(--h) - var(--space-3));
+		aspect-ratio: 1;
+		overflow: hidden;
+		border-radius: 50%;
+		background: var(--color-white);
+		color: var(--color-text);
+		font-size: var(--size-icon-md);
+	}
+
+	.btn__icon :global(.icon) {
+		transition: transform var(--duration-slow) var(--ease-p3);
+	}
+
+	/* друга стрілка чекає зліва знизу, поки перша не вилетить праворуч угору */
+	.btn__icon :global(.icon + .icon) {
+		position: absolute;
+		transform: translate(-160%, 160%);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.btn--arrow:hover .btn__icon :global(.icon:first-child) {
+			transform: translate(160%, -160%);
+		}
+
+		.btn--arrow:hover .btn__icon :global(.icon + .icon) {
+			transform: none;
+		}
+	}
+</style>

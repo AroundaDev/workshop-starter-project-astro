@@ -1,0 +1,423 @@
+---
+/*
+ * Сторінка-вітрина дизайн-системи: /design-system
+ * Показує всі токени й базові компоненти, щоб звірити їх з дизайном.
+ * Це не секція лендингу — лише довідка для роботи.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Badge from '../components/ui/Badge.astro';
+import Button from '../components/ui/Button.astro';
+import Card from '../components/ui/Card.astro';
+import Icon, { type IconName } from '../components/ui/Icon.astro';
+import IconButton from '../components/ui/IconButton.astro';
+
+const colors = [
+	['bg', 'Page background'],
+	['surface', 'Tiles, cards'],
+	['raised', 'Raised card'],
+	['line', 'Borders'],
+	['text', 'Graphite text'],
+	['text-muted', 'Secondary text'],
+	['ink-hi', 'Button gradient top'],
+	['coral', 'Accent'],
+	['peach', 'Accent soft'],
+	['blush', 'Featured plan'],
+	['dark-bg', 'Dark tile'],
+	['dark-surface', 'Dark surface'],
+	['dark-line', 'Dark border'],
+	['dark-text-muted', 'Dark secondary'],
+];
+
+const spaces = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const radii = ['xs', 'sm', 'md', 'lg', 'full'];
+const shadows = ['button-primary', 'outline', 'outline-strong', 'hairline', 'header'];
+const icons: IconName[] = [
+	'arrow-left',
+	'arrow-right',
+	'arrow-up-right',
+	'arrows-clockwise',
+	'calendar-check',
+	'chat-text',
+	'check',
+	'credit-card',
+	'phone',
+	'play-circle',
+	'plus',
+];
+---
+
+<BaseLayout title="Nora — Design system" description="Tokens and base UI components">
+	<main class="container ds">
+		<header class="ds__intro">
+			<Badge variant="section">Design system</Badge>
+			<h1>Nora · <em class="key">Ink</em> &amp; Coral</h1>
+			<p class="lead">Tokens and base components taken from design/nora-landing-motion.html.</p>
+		</header>
+
+		<!-- ============ Colors ============ -->
+		<section class="ds__block">
+			<p class="label">Colors</p>
+			<ul class="swatches">
+				{
+					colors.map(([name, note]) => (
+						<li class="swatch">
+							<span class="swatch__chip" style={`background: var(--color-${name})`} />
+							<b>--color-{name}</b>
+							<span class="small">{note}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<!-- ============ Typography ============ -->
+		<section class="ds__block">
+			<p class="label">Typography · Newsreader / Inter / Geist Mono</p>
+			<div class="type">
+				<div class="type__row"><span class="label">H1</span><h1>Never miss a <em class="key">call</em> again</h1></div>
+				<div class="type__row"><span class="label">H2</span><h2>Nora answers, books and follows up</h2></div>
+				<div class="type__row"><span class="label">Manifesto</span><p class="manifesto">Every missed call is a customer who called someone else.</p></div>
+				<div class="type__row"><span class="label">H3</span><h3>Books into your calendar</h3></div>
+				<div class="type__row"><span class="label">Lead</span><p class="lead">Nora answers your business calls and texts 24/7, books appointments and follows up with anyone you missed.</p></div>
+				<div class="type__row"><span class="label">Body</span><p>Body text, Inter 16 / 1.55. Calm, readable, graphite on warm off-white.</p></div>
+				<div class="type__row"><span class="label">Small</span><p class="small">Small text, 14px, secondary colour.</p></div>
+				<div class="type__row"><span class="label">Label</span><p class="label">Geist Mono · 12px · uppercase</p></div>
+				<div class="type__row"><span class="label">Price</span><p class="price num">$149</p></div>
+			</div>
+		</section>
+
+		<!-- ============ Spacing ============ -->
+		<section class="ds__block">
+			<p class="label">Spacing · 4px step</p>
+			<ul class="spaces">
+				{
+					spaces.map((n) => (
+						<li>
+							<span class="spaces__bar" style={`width: var(--space-${n})`} />
+							<span class="small">--space-{n}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<!-- ============ Radii & shadows ============ -->
+		<section class="ds__block ds__pair">
+			<div>
+				<p class="label">Radii</p>
+				<ul class="tiles">
+					{
+						radii.map((r) => (
+							<li>
+								<span class="tiles__box" style={`border-radius: var(--radius-${r})`} />
+								<span class="small">--radius-{r}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+			<div>
+				<p class="label">Shadows</p>
+				<ul class="tiles">
+					{
+						shadows.map((s) => (
+							<li>
+								<span class="tiles__box tiles__box--light" style={`box-shadow: var(--shadow-${s})`} />
+								<span class="small">--shadow-{s}</span>
+							</li>
+						))
+					}
+				</ul>
+			</div>
+		</section>
+
+		<!-- ============ Icons ============ -->
+		<section class="ds__block">
+			<p class="label">Icons · Phosphor Light</p>
+			<ul class="icons">
+				{
+					icons.map((name) => (
+						<li>
+							<Icon name={name} size="lg" />
+							<span class="small">{name}</span>
+						</li>
+					))
+				}
+			</ul>
+		</section>
+
+		<!-- ============ Buttons ============ -->
+		<section class="ds__block">
+			<p class="label">Buttons</p>
+			<div class="row">
+				<Button href="#" arrow>Start free trial</Button>
+				<Button variant="quiet" icon="play-circle">Hear a call</Button>
+				<Button variant="outline">Choose plan</Button>
+				<Button size="sm">Start free trial</Button>
+				<Button variant="quiet" size="sm">Log in</Button>
+				<Button disabled>Disabled</Button>
+			</div>
+			<div class="row">
+				<IconButton icon="arrow-left" label="Previous" disabled />
+				<IconButton icon="arrow-right" label="Next" />
+				<IconButton icon="arrow-up-right" label="Open" href="#" />
+			</div>
+		</section>
+
+		<!-- ============ Badges ============ -->
+		<section class="ds__block">
+			<p class="label">Badges</p>
+			<div class="row row--surface">
+				<Badge variant="section">How it works</Badge>
+				<Badge variant="soft" icon="check">Google</Badge>
+				<Badge variant="ink" icon="calendar-check">Booked Thu 5:30</Badge>
+			</div>
+			<div class="row row--photo">
+				<Badge variant="glass" live>Answering as [your business]</Badge>
+				<Badge variant="glass">Dental clinic</Badge>
+				<Badge variant="glass" mono>Plumbing</Badge>
+				<Badge variant="white" mono>Team &amp; Practice</Badge>
+				<Badge variant="tag">Done</Badge>
+				<Badge variant="tag" live>Live</Badge>
+			</div>
+		</section>
+
+		<!-- ============ Cards ============ -->
+		<section class="ds__block">
+			<p class="label">Cards</p>
+			<div class="cards">
+				<Card lift as="article">
+					<Badge variant="section">Surface</Badge>
+					<h3>Starter</h3>
+					<p class="small">Default tile for plans, reviews and panels.</p>
+					<Button variant="outline" fullWidth>Choose plan</Button>
+				</Card>
+				<Card variant="blush" lift as="article">
+					<Badge variant="ink">Most popular</Badge>
+					<h3>Growth</h3>
+					<p class="small">Featured plan on a soft coral background.</p>
+					<Button fullWidth>Start free trial</Button>
+				</Card>
+				<Card variant="dark" lift as="article">
+					<p class="stat">24/7</p>
+					<p class="small dark-muted">on the first ring, nights and weekends included</p>
+				</Card>
+				<Card padding="lg">
+					<Card variant="raised" padding="md">
+						<h3>Raised</h3>
+						<p class="small">Card inside a tile, like the call transcript.</p>
+					</Card>
+				</Card>
+			</div>
+		</section>
+	</main>
+</BaseLayout>
+
+<style>
+	.ds {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-10);
+		padding-block: var(--space-10);
+	}
+
+	.ds__intro {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-5);
+	}
+
+	.ds__block {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+		padding-top: var(--space-5);
+		border-top: var(--border-width) solid var(--color-line);
+	}
+
+	.ds__pair {
+		display: grid;
+		gap: var(--space-8);
+	}
+
+	@media (min-width: 1024px) {
+		.ds__pair {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+
+	/* Colors */
+	.swatches {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+		gap: var(--space-4);
+	}
+
+	.swatch {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		font-size: var(--font-size-caption);
+	}
+
+	.swatch b {
+		font-family: var(--font-mono);
+		font-weight: var(--font-weight-regular);
+	}
+
+	.swatch__chip {
+		aspect-ratio: 16 / 10;
+		margin-bottom: var(--space-2);
+		border-radius: var(--radius-md);
+		box-shadow: var(--shadow-outline);
+	}
+
+	/* Typography */
+	.type {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.type__row {
+		display: grid;
+		gap: var(--space-2);
+		padding-block: var(--space-4);
+		border-bottom: var(--border-width) solid var(--color-line);
+		align-items: baseline;
+	}
+
+	@media (min-width: 768px) {
+		.type__row {
+			grid-template-columns: 8rem 1fr;
+			gap: var(--space-5);
+		}
+	}
+
+	.manifesto {
+		font-family: var(--font-display);
+		font-size: var(--font-size-manifesto);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-snug);
+		letter-spacing: var(--letter-spacing-tight);
+	}
+
+	.price {
+		font-family: var(--font-display);
+		font-size: var(--font-size-price);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-none);
+		letter-spacing: var(--letter-spacing-tightest);
+	}
+
+	/* Spacing */
+	.spaces {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.spaces li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-4);
+	}
+
+	.spaces__bar {
+		height: var(--space-4);
+		border-radius: var(--radius-xs);
+		background: var(--color-coral);
+	}
+
+	/* Radii & shadows */
+	.tiles {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+		gap: var(--space-4);
+	}
+
+	.tiles li {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.tiles__box {
+		aspect-ratio: 1;
+		background: var(--color-surface);
+	}
+
+	.tiles__box--light {
+		border-radius: var(--radius-md);
+		background: var(--color-raised);
+	}
+
+	/* Icons */
+	.icons {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+		gap: var(--space-3);
+	}
+
+	.icons li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-3);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	/* Rows of components */
+	.row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	.row--surface,
+	.row--photo {
+		padding: var(--space-5);
+		border-radius: var(--radius-md);
+	}
+
+	.row--surface {
+		background: var(--color-raised);
+	}
+
+	/* imitates a photo behind the glass badges */
+	.row--photo {
+		background: linear-gradient(135deg, var(--color-peach), var(--color-coral) 60%, var(--color-dark-bg));
+	}
+
+	/* Cards */
+	.cards {
+		display: grid;
+		gap: var(--space-2);
+	}
+
+	@media (min-width: 768px) {
+		.cards {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.cards {
+			grid-template-columns: repeat(4, minmax(0, 1fr));
+		}
+	}
+
+	.stat {
+		font-family: var(--font-display);
+		font-size: var(--font-size-stat);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-none);
+		letter-spacing: var(--letter-spacing-tightest);
+	}
+
+	.dark-muted {
+		color: var(--color-dark-text-muted);
+	}
+</style>
