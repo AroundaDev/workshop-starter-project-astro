@@ -1,15 +1,24 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/sections/Header.astro';
 ---
 
-<BaseLayout title="Головна" description="Головна сторінка">
-	<main class="container">
-		<h1>Проєкт готовий до верстки</h1>
+<BaseLayout
+	title="Nora — AI receptionist for service businesses"
+	description="Nora answers your business calls and texts 24/7, books appointments into your calendar and follows up with anyone you missed."
+>
+	<Header />
+	<main id="top">
+		<!-- Секції додаватимемо сюди по одній. Тимчасова висота — щоб перевірити шапку при прокрутці -->
+		<div class="placeholder container">
+			<p class="label">Sections coming next</p>
+		</div>
 	</main>
 </BaseLayout>
 
 <style>
-	main {
-		padding-block: var(--space-8);
+	.placeholder {
+		min-height: 200vh;
+		padding-block: var(--space-10);
 	}
 </style>

@@ -40,6 +40,14 @@
   --color-ink-border: rgb(21 23 28 / 0.16);      /* рамка контурної кнопки */
   --color-ink-faint: rgb(21 23 28 / 0.06);       /* найтонша рамка */
   --color-ink-track: rgb(21 23 28 / 0.1);        /* доріжка прогрес-бару */
+  --color-on-ink-muted: #c9cbd1;                 /* бліде на графітовому (час у слоті календаря) */
+
+  /* Фони аватарок з ініціалами */
+  --color-avatar-1: #d6d5cf;     /* за замовчуванням */
+  --color-avatar-2: #d9d4cc;
+  --color-avatar-3: #ccd1d9;
+  --color-avatar-4: #dcd3cd;
+  --color-avatar-dark: #3a3d46;
 
   /* ================= Шрифти ================= */
   --font-display: 'Newsreader', Georgia, serif;                         /* заголовки */
@@ -132,9 +140,15 @@
   --shadow-avatar-ring: 0 0 0 2px var(--color-bg);             /* кільце між аватарами */
 
   /* ================= Розмиття (скло) ================= */
-  --blur-sm: 10px;
+  --blur-xs: 6px;       /* «квітка» в hero */
+  --blur-sm: 10px;      /* «квітка» у виділеному тарифі, рядок статусу */
   --blur-md: 12px;
+  --blur-header: 14px;  /* шапка */
   --blur-lg: 16px;
+  --blur-xl: 18px;      /* «квітка» у фінальному блоці */
+
+  /* Зерно поверх розмитого фото («квітки») */
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
   /* ================= Розміри елементів ================= */
   --size-control-md: 48px;   /* звичайна кнопка */
@@ -149,6 +163,22 @@
   --size-dot: 6px;           /* «живий» кружечок */
   --border-width: 1px;
   --border-width-mark: 1.25px;
+  --border-width-strong: 1.5px;  /* риски бургера і плюса у FAQ */
+
+  /* Висоти блоків сторінки */
+  --size-bento-row: 296px;       /* рядок плиток у hero */
+  --size-card-min: 440px;        /* мінімальна висота панелей і відгуків */
+  --size-live-ui-body: 128px;    /* тіло картки дзвінка в hero */
+
+  /* Шапка і мобільне меню */
+  --size-header: 72px;           /* висота шапки */
+  --size-menu-bar: 56px;         /* верхній рядок мобільного меню */
+  --size-burger-bar: 16px;       /* ширина риски бургера */
+  --size-burger-gap: 3.5px;      /* відстань риски від центру */
+  --font-size-menu-link: clamp(36px, 9vw, 56px); /* посилання в мобільному меню */
+  --opacity-hover: 0.6;          /* посилання при наведенні */
+  --z-header: 40;
+  --z-menu: 60;
 
   /* ================= Рух ================= */
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
@@ -157,7 +187,8 @@
 
   --duration-fast: 200ms;    /* натискання кнопки */
   --duration-base: 250ms;    /* підсвітка при наведенні */
-  --duration-slow: 500ms;    /* підйом картки, стрілка в кнопці */
+  --duration-slow: 500ms;    /* підйом картки, стрілка в кнопці, бургер */
+  --duration-calm: 600ms;    /* лінія під шапкою, таби (v3) */
   --duration-pulse: 2s;      /* пульс «живого» кружечка */
 
   --motion-press-scale: 0.98;  /* кнопка при натисканні */

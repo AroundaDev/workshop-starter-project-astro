@@ -1,0 +1,69 @@
+---
+/*
+ * StatusRow — скляний рядок статусу: іконка + текст ліворуч, мітка праворуч.
+ * Використовується в hero («Account set up · DONE»).
+ *
+ * Використання:
+ *   <StatusRow icon="check" tag="Done">Account set up</StatusRow>
+ *   <StatusRow icon="phone" tag="Live" live dark>(415) 555-0142</StatusRow>
+ */
+import Badge from './Badge.astro';
+import Icon, { type IconName } from './Icon.astro';
+
+interface Props {
+	icon?: IconName;
+	/** Текст мітки праворуч */
+	tag: string;
+	/** Пульсуюча крапка в мітці */
+	live?: boolean;
+	/** Темний варіант рядка */
+	dark?: boolean;
+	class?: string;
+	[key: string]: unknown;
+}
+
+const { icon, tag, live = false, dark = false, class: className, ...rest } = Astro.props;
+---
+
+<div class:list={['status', { 'status--dark': dark }, className]} {...rest}>
+	<span class="status__text">
+		{icon && <Icon name={icon} size="sm" />}
+		<slot />
+	</span>
+	<Badge variant="tag" live={live} class="status__tag">{tag}</Badge>
+</div>
+
+<style>
+	.status {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		height: var(--size-row);
+		padding: 0 var(--space-3) 0 var(--space-4);
+		border-radius: var(--radius-md);
+		background: var(--color-glass-status);
+		-webkit-backdrop-filter: blur(var(--blur-sm));
+		backdrop-filter: blur(var(--blur-sm));
+		font-size: var(--font-size-small);
+		color: var(--color-text);
+	}
+
+	.status__text {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		min-width: 0;
+		white-space: nowrap;
+	}
+
+	.status--dark {
+		background: var(--color-dark-bg);
+		color: var(--color-dark-text);
+	}
+
+	.status--dark :global(.status__tag) {
+		background: var(--color-dark-surface);
+		color: var(--color-dark-text);
+	}
+</style>

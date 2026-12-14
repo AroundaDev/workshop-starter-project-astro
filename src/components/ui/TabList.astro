@@ -1,0 +1,45 @@
+---
+/*
+ * TabList — сіра «доріжка», в якій лежать кнопки Tab.
+ *
+ * mode:
+ *   tabs   — набір вкладок (role="tablist")
+ *   toggle — група перемикачів (role="group")
+ *
+ * Використання:
+ *   <TabList label="What Nora does">
+ *     <Tab selected controls="p1">Answers calls</Tab>
+ *     <Tab controls="p2">Books appointments</Tab>
+ *   </TabList>
+ */
+interface Props {
+	/** Підпис для екранних читалок */
+	label: string;
+	mode?: 'tabs' | 'toggle';
+	id?: string;
+	class?: string;
+}
+
+const { label, mode = 'tabs', id, class: className } = Astro.props;
+---
+
+<div class:list={['tabs', className]} role={mode === 'tabs' ? 'tablist' : 'group'} aria-label={label} id={id}>
+	<slot />
+</div>
+
+<style>
+	.tabs {
+		display: inline-flex;
+		gap: var(--space-1);
+		max-width: 100%;
+		padding: var(--space-1);
+		border-radius: var(--radius-full);
+		background: var(--color-surface);
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.tabs::-webkit-scrollbar {
+		display: none;
+	}
+</style>

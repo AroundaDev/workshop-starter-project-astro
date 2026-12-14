@@ -1,0 +1,63 @@
+---
+/*
+ * Avatar — кружечок з ініціалами людини.
+ *
+ * tone — колір фону: 1 (за замовчуванням), 2, 3, 4 або dark.
+ * ring — тонке кільце кольору фону (коли аватари накладаються один на одного).
+ *
+ * Використання:
+ *   <Avatar initials="LB" tone="2" />
+ *   <Avatar initials="+2k" tone="dark" ring />
+ */
+interface Props {
+	initials: string;
+	tone?: '1' | '2' | '3' | '4' | 'dark';
+	ring?: boolean;
+	class?: string;
+}
+
+const { initials, tone = '1', ring = false, class: className } = Astro.props;
+---
+
+<span class:list={['av', `av--${tone}`, { 'av--ring': ring }, className]}>{initials}</span>
+
+<style>
+	.av {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: var(--size-avatar);
+		height: var(--size-avatar);
+		border-radius: 50%;
+		font-family: var(--font-text);
+		font-size: var(--font-size-micro);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--line-height-none);
+		color: var(--color-text);
+	}
+
+	.av--1 {
+		background: var(--color-avatar-1);
+	}
+
+	.av--2 {
+		background: var(--color-avatar-2);
+	}
+
+	.av--3 {
+		background: var(--color-avatar-3);
+	}
+
+	.av--4 {
+		background: var(--color-avatar-4);
+	}
+
+	.av--dark {
+		background: var(--color-avatar-dark);
+		color: var(--color-dark-text);
+	}
+
+	.av--ring {
+		box-shadow: var(--shadow-avatar-ring);
+	}
+</style>

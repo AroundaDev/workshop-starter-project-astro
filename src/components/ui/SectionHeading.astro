@@ -1,0 +1,52 @@
+---
+/*
+ * SectionHeading — шапка секції: мітка (необов'язково) + заголовок + підзаголовок (необов'язково).
+ * Заголовок передається всередину, тож можна виділити слово курсивом.
+ *
+ * Використання:
+ *   <SectionHeading label="How it works">
+ *     Live before your coffee <em class="key">gets cold</em>
+ *   </SectionHeading>
+ *
+ *   <SectionHeading level="h1" align="center" label="AI receptionist" lead="Nora answers…">
+ *     Every call answered
+ *   </SectionHeading>
+ */
+import Badge from './Badge.astro';
+
+interface Props {
+	label?: string;
+	lead?: string;
+	level?: 'h1' | 'h2';
+	align?: 'start' | 'center';
+	id?: string;
+	class?: string;
+}
+
+const { label, lead, level: Heading = 'h2', align = 'start', id, class: className } = Astro.props;
+---
+
+<div class:list={['heading', `heading--${align}`, className]}>
+	{label && <Badge variant="section">{label}</Badge>}
+	<Heading id={id}><slot /></Heading>
+	{lead && <p class="lead">{lead}</p>}
+</div>
+
+<style>
+	.heading {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-4);
+	}
+
+	.heading--center {
+		align-items: center;
+		text-align: center;
+	}
+
+	/* у дизайні між заголовком і підзаголовком більше повітря */
+	.heading .lead {
+		margin-top: var(--space-2);
+	}
+</style>

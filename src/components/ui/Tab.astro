@@ -1,0 +1,82 @@
+---
+/*
+ * Tab — кнопка-пігулка для перемикачів. Вибрана стає білою.
+ * Кладеться всередину TabList.
+ *
+ * mode:
+ *   tab    — вкладка, що перемикає панелі (features)
+ *   toggle — перемикач стану (Monthly / Yearly у тарифах)
+ *
+ * Використання:
+ *   <Tab selected controls="p1" id="t1">Answers calls</Tab>
+ *   <Tab mode="toggle" selected data-period="m">Monthly</Tab>
+ */
+interface Props {
+	selected?: boolean;
+	mode?: 'tab' | 'toggle';
+	/** id панелі, яку показує вкладка (тільки для mode="tab") */
+	controls?: string;
+	id?: string;
+	class?: string;
+	[key: string]: unknown;
+}
+
+const { selected = false, mode = 'tab', controls, id, class: className, ...rest } = Astro.props;
+
+const a11y =
+	mode === 'tab'
+		? { role: 'tab', 'aria-selected': String(selected), 'aria-controls': controls, tabindex: selected ? undefined : '-1' }
+		: { 'aria-pressed': String(selected) };
+---
+
+<button class:list={['tab', className]} type="button" id={id} {...a11y} {...rest}>
+	<span class="tab__inner"><slot /></span>
+</button>
+
+<style>
+	.tab {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		height: var(--size-control-sm);
+		padding: 0 var(--space-4);
+		border: 0;
+		border-radius: var(--radius-full);
+		background: transparent;
+		font-size: var(--font-size-small);
+		color: var(--color-text-muted);
+		white-space: nowrap;
+		cursor: pointer;
+		overflow: hidden;
+		transition: color var(--duration-calm) var(--ease-p3);
+	}
+
+	/* біла «підкладка» вибраної вкладки */
+	.tab::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: var(--color-white);
+		opacity: 0;
+		transition: opacity var(--duration-calm) var(--ease-p3);
+	}
+
+	.tab__inner {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	.tab:hover,
+	.tab[aria-selected='true'],
+	.tab[aria-pressed='true'] {
+		color: var(--color-text);
+	}
+
+	.tab[aria-selected='true']::before,
+	.tab[aria-pressed='true']::before {
+		opacity: 1;
+	}
+</style>

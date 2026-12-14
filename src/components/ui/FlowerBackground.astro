@@ -1,0 +1,73 @@
+---
+/*
+ * FlowerBackground — розмите коралове фото з легким «зерном».
+ * Заповнює весь батьківський блок (у батька має бути position: relative).
+ * Анімація «дихання» буде додана на етапі анімацій.
+ *
+ * blur — сила розмиття: sm (hero), md (виділений тариф), lg (фінальний блок).
+ * position — яку частину фото показувати, як у дизайні: «60% 45%».
+ *
+ * Використання:
+ *   import flower from '../../assets/images/flower-hero.jpg';
+ *   <FlowerBackground image={flower} position="60% 45%" />
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+interface Props {
+	image: ImageMetadata;
+	blur?: 'sm' | 'md' | 'lg';
+	position?: string;
+	class?: string;
+}
+
+const { image, blur = 'sm', position = '50% 50%', class: className } = Astro.props;
+---
+
+<div class:list={['flower', `flower--${blur}`, className]} aria-hidden="true">
+	<Image src={image} alt="" widths={[640, 1024]} sizes="(min-width: 1024px) 50vw, 100vw" style={`object-position: ${position}`} />
+</div>
+
+<style>
+	.flower {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		overflow: hidden;
+		isolation: isolate;
+		background: var(--color-blush);
+	}
+
+	/* фото трохи більше за блок, щоб розмиті краї не просвічували */
+	.flower :global(img) {
+		position: absolute;
+		inset: -6%;
+		width: 112%;
+		height: 112%;
+		max-width: none;
+		object-fit: cover;
+	}
+
+	.flower--sm :global(img) {
+		filter: blur(var(--blur-xs)) saturate(1.05);
+	}
+
+	.flower--md :global(img) {
+		filter: blur(var(--blur-sm)) saturate(1.05);
+	}
+
+	.flower--lg :global(img) {
+		filter: blur(var(--blur-xl)) saturate(1.1);
+	}
+
+	/* зерно */
+	.flower::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: 0.34;
+		mix-blend-mode: soft-light;
+		pointer-events: none;
+		background-image: var(--texture-grain);
+	}
+</style>
