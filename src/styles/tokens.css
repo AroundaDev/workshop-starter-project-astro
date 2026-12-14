@@ -41,7 +41,9 @@
   --color-ink-faint: rgb(21 23 28 / 0.06);       /* найтонша рамка */
   --color-ink-track: rgb(21 23 28 / 0.1);        /* доріжка прогрес-бару */
   --color-on-ink-muted: #c9cbd1;
-  --color-ink-shade: rgb(21 23 28 / 0.28);       /* затемнення низу фото («How it works») */                 /* бліде на графітовому (час у слоті календаря) */
+  --color-ink-shade: rgb(21 23 28 / 0.28);       /* затемнення низу фото («How it works») */
+  --color-ink-shade-strong: rgb(21 23 28 / 0.72);/* затемнення низу фото у відгуках */
+  --color-on-photo-muted: rgb(255 255 255 / 0.78);/* другорядний текст на фото */                 /* бліде на графітовому (час у слоті календаря) */
 
   /* Фони аватарок з ініціалами */
   --color-avatar-1: #d6d5cf;     /* за замовчуванням */
@@ -64,6 +66,7 @@
   --font-size-manifesto: clamp(24px, 1.1rem + 2vw, 48px);
   --font-size-stat: clamp(48px, 2rem + 2.4vw, 72px);         /* великі цифри: 24/7 */
   --font-size-quote: clamp(22px, 1.1rem + 0.8vw, 28px);      /* цитата у відгуку */
+  --font-size-quote-sm: 1.375rem;                            /* 22px — довша цитата в темній картці */
   --font-size-h3: clamp(20px, 1.1rem + 0.5vw, 24px);
   --font-size-lead: clamp(16px, 0.95rem + 0.3vw, 20px);      /* підзаголовок */
 
@@ -178,6 +181,8 @@
   --size-bento-tile: 320px;      /* висота плиток hero на планшеті й мобайлі */
   --size-bento-dark-min: 300px;  /* мін. висота темної плитки hero на планшеті й мобайлі */
   --size-card-min: 440px;        /* мінімальна висота панелей і відгуків */
+  --size-card-min-sm: 400px;     /* те саме для відгуків на мобайлі */
+  --size-review-min: 300px;      /* мінімальна ширина картки відгуку */
   --size-live-ui-body: 128px;    /* тіло картки дзвінка в hero */
   --size-call-card: 420px;       /* макс. ширина картки дзвінка в hero */
   --size-logo-cell: 96px;        /* висота клітинки логотипа */

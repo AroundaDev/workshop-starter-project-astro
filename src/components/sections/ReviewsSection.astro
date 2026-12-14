@@ -1,0 +1,260 @@
+---
+/*
+ * ReviewsSection — «Owners who stopped missing calls»: стрічка з 6 відгуків, що гортається вбік,
+ * і дві круглі кнопки-стрілки.
+ *
+ * Десктоп і планшет: картки від 300px, широка картка — на дві колонки; стрілки праворуч від заголовка.
+ * Мобайл: картка займає 84% ширини, гортається пальцем; стрілки під заголовком.
+ * «Стопка» карток, що накладаються при скролі, — на етапі анімацій.
+ */
+import { Image } from 'astro:assets';
+import Avatar from '../ui/Avatar.astro';
+import Badge from '../ui/Badge.astro';
+import Card from '../ui/Card.astro';
+import IconButton from '../ui/IconButton.astro';
+import patel from '../../assets/images/review-patel.jpg';
+import kowalski from '../../assets/images/review-kowalski.jpg';
+---
+
+<section class="section reviews" aria-labelledby="reviews-title">
+	<div class="container reviews__head">
+		<h2 id="reviews-title">Owners who stopped missing calls</h2>
+		<div class="reviews__ctrl">
+			<IconButton icon="arrow-left" label="Previous reviews" disabled data-reviews-prev />
+			<IconButton icon="arrow-right" label="Next reviews" data-reviews-next />
+		</div>
+	</div>
+
+	<div class="ribbon" tabindex="0" role="region" aria-label="Reviews" data-reviews>
+		<Card as="article" variant="dark" lift class="rv rv--photo">
+			<Image src={patel} alt="Portrait of Dr. Sara Patel" widths={[400, 800]} sizes="(min-width: 768px) 25vw, 84vw" class="rv__cover" style="object-position: 50% 20%" />
+			<div class="rv__top"><Badge variant="glass">Dental clinic</Badge></div>
+			<div class="who"><span><b>Dr. Sara Patel</b><small>Owner, Harbor Dental</small></span></div>
+		</Card>
+
+		<Card as="article" lift class="rv rv--wide">
+			<div><div class="metric num">0</div><p class="small">missed calls in March</p></div>
+			<div>
+				<blockquote>“We used to lose Monday mornings to voicemail. Now I open the app and the week is already booked.”</blockquote>
+				<div class="who who--spaced"><Avatar initials="SP" tone="2" /><span><b>Dr. Sara Patel</b><small>Owner, Harbor Dental · 3 chairs</small></span></div>
+			</div>
+		</Card>
+
+		<Card as="article" lift class="rv">
+			<blockquote>“Clients text at 11 pm. Nora answers, I sleep.”</blockquote>
+			<div class="who"><Avatar initials="JM" tone="3" /><span><b>Jess Moreno</b><small>Founder, Juniper Spa</small></span></div>
+		</Card>
+
+		<Card as="article" variant="dark" lift class="rv rv--photo">
+			<Image src={kowalski} alt="Portrait of Mike Kowalski" widths={[400, 644]} sizes="(min-width: 768px) 25vw, 84vw" class="rv__cover" style="object-position: 40% 25%" />
+			<div class="rv__top"><Badge variant="glass">Plumbing</Badge></div>
+			<div class="who"><span><b>Mike Kowalski</b><small>Northside Plumbing</small></span></div>
+		</Card>
+
+		<Card as="article" variant="dark" lift class="rv rv--dark">
+			<div><div class="metric num">+18</div><p>jobs a month from missed calls</p></div>
+			<div>
+				<blockquote class="quote-sm">“I’m under a sink half the day. Nora quotes, books and texts the address.”</blockquote>
+				<div class="who who--spaced"><Avatar initials="MK" tone="dark" /><span><b>Mike Kowalski</b><small>Northside Plumbing</small></span></div>
+			</div>
+		</Card>
+
+		<Card as="article" lift class="rv">
+			<blockquote>“Setup took one coffee. The front desk finally gets a lunch break.”</blockquote>
+			<div class="who"><Avatar initials="HC" tone="4" /><span><b>Hannah Cole</b><small>Oakline Vets</small></span></div>
+		</Card>
+	</div>
+</section>
+
+<script>
+	// Стрілки гортають стрічку на одну картку; на краях відповідна стрілка вимикається
+	const ribbon = document.querySelector<HTMLElement>('[data-reviews]');
+	const prev = document.querySelector<HTMLButtonElement>('[data-reviews-prev]');
+	const next = document.querySelector<HTMLButtonElement>('[data-reviews-next]');
+
+	if (ribbon && prev && next) {
+		const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const step = () => {
+			const card = ribbon.querySelector('.rv');
+			const gap = parseFloat(getComputedStyle(ribbon).columnGap) || 0;
+			return card ? card.getBoundingClientRect().width + gap : ribbon.clientWidth;
+		};
+		const update = () => {
+			prev.disabled = ribbon.scrollLeft < 4;
+			next.disabled = ribbon.scrollLeft + ribbon.clientWidth > ribbon.scrollWidth - 4;
+		};
+		const go = (dir: number) => ribbon.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' });
+
+		prev.addEventListener('click', () => go(-1));
+		next.addEventListener('click', () => go(1));
+		ribbon.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		update();
+	}
+</script>
+
+<style>
+	.reviews {
+		padding-top: 0;
+	}
+
+	/* ---------- Заголовок і стрілки ---------- */
+	.reviews__head {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-6);
+	}
+
+	.reviews__head h2 {
+		max-width: 16ch;
+	}
+
+	.reviews__ctrl {
+		display: flex;
+		gap: var(--space-2);
+	}
+
+	@media (min-width: 768px) {
+		.reviews__head {
+			flex-direction: row;
+			justify-content: space-between;
+			align-items: flex-end;
+		}
+	}
+
+	/* ---------- Стрічка (на всю ширину екрана, краї вирівняні з контейнером) ---------- */
+	.ribbon {
+		--edge: max(var(--gutter-x), calc((100% - var(--container-max-width)) / 2));
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: 84%;
+		gap: var(--space-2);
+		margin-top: var(--space-8);
+		padding-block: var(--space-1);
+		padding-inline: var(--edge);
+		scroll-padding-inline: var(--edge);
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scrollbar-width: none;
+	}
+
+	.ribbon::-webkit-scrollbar {
+		display: none;
+	}
+
+	@media (min-width: 768px) {
+		.ribbon {
+			grid-auto-columns: minmax(var(--size-review-min), 1fr);
+			margin-top: var(--space-9);
+		}
+	}
+
+	/* ---------- Картка відгуку ---------- */
+	.ribbon :global(.rv) {
+		justify-content: space-between;
+		min-height: var(--size-card-min-sm);
+		scroll-snap-align: start;
+	}
+
+	@media (min-width: 768px) {
+		.ribbon :global(.rv) {
+			min-height: var(--size-card-min);
+		}
+
+		.ribbon :global(.rv--wide) {
+			grid-column: span 2;
+		}
+	}
+
+	blockquote {
+		max-width: 24ch;
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: var(--font-size-quote);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-title);
+		letter-spacing: var(--letter-spacing-snug);
+	}
+
+	blockquote.quote-sm {
+		font-size: var(--font-size-quote-sm);
+	}
+
+	.metric {
+		font-family: var(--font-display);
+		font-size: var(--font-size-metric);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-none);
+		letter-spacing: var(--letter-spacing-tightest);
+	}
+
+	.metric + p {
+		margin-top: var(--space-2);
+	}
+
+	.who {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		font-size: var(--font-size-small);
+	}
+
+	.who--spaced {
+		margin-top: var(--space-5);
+	}
+
+	.who b {
+		display: block;
+		font-weight: var(--font-weight-medium);
+	}
+
+	.who small {
+		font-size: var(--font-size-caption);
+		color: var(--color-text-muted);
+	}
+
+	/* ---------- Картка з фото ---------- */
+	.ribbon :global(.rv--photo) {
+		color: var(--color-white);
+	}
+
+	.ribbon :global(.rv--photo > *) {
+		position: relative;
+		z-index: 1;
+	}
+
+	.ribbon :global(.rv--photo > .rv__cover) {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+
+	/* затемнення знизу під іменем */
+	.ribbon :global(.rv--photo)::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+		background: linear-gradient(to top, var(--color-ink-shade-strong) 0%, transparent 45%);
+	}
+
+	.rv__top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.ribbon :global(.rv--photo) .who small {
+		color: var(--color-on-photo-muted);
+	}
+
+	/* ---------- Темна картка ---------- */
+	.ribbon :global(.rv--dark) .who small,
+	.ribbon :global(.rv--dark) p {
+		color: var(--color-dark-text-muted);
+	}
+</style>
