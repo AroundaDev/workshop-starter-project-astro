@@ -43,7 +43,7 @@ const isMono = mono || variant === 'section' || variant === 'tag';
 <span class:list={['badge', `badge--${variant}`, { 'badge--mono': isMono }, className]}>
 	{variant === 'section' && mark && <span class="badge__mark" aria-hidden="true" />}
 	{live && <LiveDot />}
-	{icon && <Icon name={icon} size="sm" />}
+	{icon && <Icon name={icon} />}
 	<slot />
 </span>
 

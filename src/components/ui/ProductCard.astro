@@ -1,0 +1,57 @@
+---
+/*
+ * ProductCard — «екран продукту»: світла картка з заголовком і чимось праворуч (мітка, таймер),
+ * під лінією — вміст (розмова, календар, SMS, список).
+ *
+ * Використання:
+ *   <ProductCard title="Thursday, Mar 14">
+ *     <span slot="aside" class="label">Front desk</span>
+ *     ...вміст...
+ *   </ProductCard>
+ */
+interface Props {
+	title: string;
+	class?: string;
+}
+
+const { title, class: className } = Astro.props;
+---
+
+<div class:list={['ui-card', className]}>
+	<div class="ui-card__head">
+		<b>{title}</b>
+		<slot name="aside" />
+	</div>
+	<slot />
+</div>
+
+<style>
+	.ui-card {
+		width: min(100%, var(--size-ui-card));
+		margin-inline: auto;
+		padding: var(--space-4);
+		border-radius: var(--radius-md);
+		background: var(--color-raised);
+		color: var(--color-text);
+	}
+
+	@media (min-width: 768px) {
+		.ui-card {
+			padding: var(--space-5);
+		}
+	}
+
+	.ui-card__head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-3);
+		padding-bottom: var(--space-4);
+		border-bottom: var(--border-width) solid var(--color-line);
+	}
+
+	.ui-card__head b {
+		font-size: var(--font-size-button);
+		font-weight: var(--font-weight-medium);
+	}
+</style>

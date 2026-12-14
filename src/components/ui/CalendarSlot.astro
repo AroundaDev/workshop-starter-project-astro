@@ -1,0 +1,51 @@
+---
+/*
+ * CalendarSlot — запис у календарі: назва ліворуч, тривалість/примітка праворуч.
+ * Новий запис (isNew) — графітовий, «зроблений Норою».
+ * Заповнює висоту батька.
+ *
+ * Використання:
+ *   <CalendarSlot title="Check-up" meta="45 min" />
+ *   <CalendarSlot title="Maya R. · Deep tissue" meta="New · by Nora" isNew />
+ */
+interface Props {
+	title: string;
+	meta: string;
+	isNew?: boolean;
+	class?: string;
+}
+
+const { title, meta, isNew = false, class: className } = Astro.props;
+---
+
+<span class:list={['slot', { 'slot--new': isNew }, className]}>
+	<span>{title}</span>
+	<small>{meta}</small>
+</span>
+
+<style>
+	.slot {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-2);
+		height: 100%;
+		padding: calc(var(--space-3) / 2) var(--space-3);
+		border-radius: var(--radius-sm);
+		background: var(--color-surface);
+		color: var(--color-text);
+	}
+
+	.slot small {
+		color: var(--color-text-muted);
+	}
+
+	.slot--new {
+		background: var(--color-text);
+		color: var(--color-white);
+	}
+
+	.slot--new small {
+		color: var(--color-on-ink-muted);
+	}
+</style>

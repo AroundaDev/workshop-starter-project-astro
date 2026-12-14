@@ -1,0 +1,458 @@
+---
+/*
+ * FeaturesSection — «One assistant, four jobs off your desk»: 4 вкладки і 4 панелі.
+ * Кожна панель: «екран продукту» + картка з текстом і списком + темна картка з великим числом.
+ *
+ * Статичний етап: вкладки перемикають панелі (видно одну).
+ * Десктоп: екран ліворуч (7 колонок), дві картки праворуч (5 колонок).
+ * Планшет і мобайл: усе одне під одним.
+ * Закріплені вкладки зі скролом панелей — на етапі анімацій.
+ */
+import Avatar from '../ui/Avatar.astro';
+import Badge from '../ui/Badge.astro';
+import CalendarSlot from '../ui/CalendarSlot.astro';
+import ProductCard from '../ui/ProductCard.astro';
+import Tab from '../ui/Tab.astro';
+import TabList from '../ui/TabList.astro';
+
+const tabs = ['Answers calls', 'Books appointments', 'Replies to texts', 'Follows up'];
+
+const sides = [
+	{
+		title: 'Picks up on the first ring, day or night',
+		text: '24/7, in your business’s name. Nora knows your services and prices, and transfers to you when a caller asks for a person.',
+		list: ['Greets regulars by name', 'Transfers to you on request', 'Summary of every call'],
+		stat: '24/7',
+		unit: '',
+		note: 'on the first ring, nights and weekends included',
+	},
+	{
+		title: 'Books straight into your calendar',
+		text: 'Nora checks real availability and books into the calendar you already use, then sends a text confirmation.',
+		list: ['Google Calendar and Outlook', 'Square Appointments, Acuity, Vagaro', 'Text confirmation for every booking'],
+		stat: '5',
+		unit: '',
+		note: 'calendars Nora books into',
+	},
+	{
+		title: 'Replies to texts in seconds',
+		text: 'Nora answers SMS questions about hours, prices and availability, and handles reschedules in the same thread.',
+		list: ['Hours, prices and availability', 'Reschedules: “Reply C to change”', 'Same number for calls and texts'],
+		stat: '∞',
+		unit: '',
+		note: 'texts included on every plan',
+	},
+	{
+		badge: 'Team & Practice',
+		title: 'Follows up so no one slips away',
+		text: 'Missed a call? Nora texts anyone you missed within 1 minute and offers a slot.',
+		list: ['Text-back for every missed call', 'Offers the next free slot', 'Books when the client replies'],
+		stat: '1',
+		unit: ' min',
+		note: 'from a missed call to a text back',
+	},
+];
+
+const corners = [
+	{ label: 'Live call', live: true },
+	{ label: 'Calendar', live: false },
+	{ label: 'Text thread', live: false },
+	{ label: 'Follow-ups', live: false },
+];
+---
+
+<section class="section features" id="features">
+	<div class="container">
+		<div class="features__head">
+			<h2>One assistant, four jobs off your desk</h2>
+			<TabList label="What Nora does">
+				{tabs.map((t, i) => <Tab selected={i === 0} controls={`panel-${i + 1}`} id={`tab-${i + 1}`} data-feature-tab>{t}</Tab>)}
+			</TabList>
+		</div>
+
+		{
+			sides.map((side, i) => (
+				<div class="panel" role="tabpanel" id={`panel-${i + 1}`} aria-labelledby={`tab-${i + 1}`} hidden={i !== 0} data-feature-panel>
+					<div class="panel__ui">
+						<Badge variant="white" mono live={corners[i].live} class="panel__corner">
+							{corners[i].label}
+						</Badge>
+
+						{i === 0 && (
+							<ProductCard title="Incoming · Daniel Osei">
+								<span slot="aside" class="callmeta">
+									<span class="wave" aria-hidden="true">
+										<i />
+										<i />
+										<i />
+										<i />
+										<i />
+									</span>
+									<span class="label num">01:42</span>
+								</span>
+								<div class="line"><span class="who">Caller</span><span>Hi, do you have anything for a cleaning this week? Ideally after work.</span></div>
+								<div class="line line--nora"><span class="who">Nora</span><span>Hi Daniel! I have Thursday at 5:30 or Friday at 6:00. Which works better?</span></div>
+								<div class="line"><span class="who">Caller</span><span>Thursday, please.</span></div>
+								<div class="line line--nora"><span class="who">Nora</span><span>Done. You’ll get a text confirmation in a minute.</span></div>
+								<div class="ui-foot">
+									<Badge variant="ink" icon="calendar-check" class="tagbox">Booked Thu 5:30</Badge>
+									<Badge class="tagbox">Returning patient</Badge>
+								</div>
+							</ProductCard>
+						)}
+
+						{i === 1 && (
+							<ProductCard title="Thursday, Mar 14">
+								<span slot="aside" class="label">Front desk</span>
+								<div class="cal">
+									<span class="cal__t">3:30</span>
+									<span class="cal__s"><CalendarSlot title="Emma Liu · Check-up" meta="45 min" /></span>
+									<span class="cal__t">4:30</span>
+									<span class="cal__s" />
+									<span class="cal__t">5:30</span>
+									<span class="cal__s"><CalendarSlot title="Daniel Osei · Cleaning" meta="New · by Nora" isNew /></span>
+									<span class="cal__t">6:30</span>
+									<span class="cal__s"><CalendarSlot title="Ravi Shah · Whitening" meta="60 min" /></span>
+								</div>
+							</ProductCard>
+						)}
+
+						{i === 2 && (
+							<ProductCard title="Priya N.">
+								<span slot="aside" class="label">SMS</span>
+								<div class="sms">
+									<time>Sun 9:14 pm</time>
+									<div class="bubble">Hi! Are you open on Monday? My dog needs her shots.</div>
+									<div class="bubble bubble--nora">Hi Priya, yes, we open at 8. Dr. Kim can see Luna at 10:15 or 2:40. Want one of those?</div>
+									<div class="bubble">10:15 please</div>
+									<div class="bubble bubble--nora">You’re booked for Mon 10:15. Bring her vaccination card if you have it.</div>
+								</div>
+							</ProductCard>
+						)}
+
+						{i === 3 && (
+							<ProductCard title="Missed while you were busy">
+								<span slot="aside" class="label">Today</span>
+								<ul class="queue">
+									<li><Avatar initials="LB" tone="2" /><span>Laura Bennett<small>Missed call 12:04 · texted 12:05</small></span><Badge variant="ink" class="tagbox">Booked</Badge></li>
+									<li><Avatar initials="TW" tone="3" /><span>Tom Walsh<small>Missed call 1:47 · texted 1:48</small></span><Badge class="tagbox">Replied</Badge></li>
+									<li><Avatar initials="AG" tone="4" /><span>Ana García<small>Missed call 3:20 · texted 3:21</small></span><Badge variant="ink" class="tagbox">Booked</Badge></li>
+									<li><Avatar initials="KM" tone="1" /><span>Kevin Moore<small>Missed call 5:58 · texted 5:59</small></span><Badge class="tagbox">Waiting</Badge></li>
+								</ul>
+							</ProductCard>
+						)}
+					</div>
+
+					<div class="panel__side">
+						<div class="panel__text">
+							{side.badge && <Badge variant="white" mono>{side.badge}</Badge>}
+							<h3>{side.title}</h3>
+							<p class="small">{side.text}</p>
+							<ul>
+								{side.list.map((item) => <li>{item}</li>)}
+							</ul>
+						</div>
+						<div class="panel__stat">
+							<div class="panel__big num">
+								{side.stat}
+								{side.unit && <span class="panel__unit">{side.unit}</span>}
+							</div>
+							<p>{side.note}</p>
+						</div>
+					</div>
+				</div>
+			))
+		}
+	</div>
+</section>
+
+<script>
+	// Вкладки: клік (або стрілки ←/→) показує свою панель, інші ховаються
+	const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-feature-tab]')];
+	const panels = [...document.querySelectorAll<HTMLElement>('[data-feature-panel]')];
+
+	const select = (index: number) => {
+		tabs.forEach((t, k) => {
+			t.setAttribute('aria-selected', String(k === index));
+			t.tabIndex = k === index ? 0 : -1;
+		});
+		panels.forEach((p, k) => (p.hidden = k !== index));
+	};
+
+	tabs.forEach((tab, i) => {
+		tab.addEventListener('click', () => select(i));
+		tab.addEventListener('keydown', (e) => {
+			if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+			const next = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+			select(next);
+			tabs[next].focus();
+		});
+	});
+</script>
+
+<style>
+	.features {
+		padding-top: 0;
+	}
+
+	/* ---------- Заголовок + вкладки ---------- */
+	.features__head {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: var(--space-6);
+	}
+
+	.features__head h2 {
+		max-width: 14ch;
+	}
+
+	/* ---------- Панель (mobile-first: одна колонка) ---------- */
+	.panel {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-2);
+		margin-top: var(--space-8);
+	}
+
+	.panel[hidden] {
+		display: none;
+	}
+
+	.panel__ui {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: var(--space-9) var(--space-5) var(--space-5);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	.panel__ui :global(.panel__corner) {
+		position: absolute;
+		top: var(--space-4);
+		right: var(--space-4);
+	}
+
+	.panel__side {
+		display: grid;
+		grid-template-rows: 1fr auto;
+		gap: var(--space-2);
+	}
+
+	.panel__text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		padding: var(--space-5);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	.panel__text ul {
+		margin: auto 0 0;
+		border-top: var(--border-width) solid var(--color-line);
+	}
+
+	.panel__text li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-3) 0;
+		border-bottom: var(--border-width) solid var(--color-line);
+		font-size: var(--font-size-button);
+	}
+
+	.panel__stat {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-end;
+		gap: var(--space-5);
+		padding: var(--space-5);
+		border-radius: var(--radius-md);
+		background: var(--color-dark-bg);
+		color: var(--color-dark-text);
+	}
+
+	.panel__big {
+		font-family: var(--font-display);
+		font-size: var(--font-size-stat);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-none);
+		letter-spacing: var(--letter-spacing-tightest);
+	}
+
+	.panel__unit {
+		color: var(--color-dark-text-muted);
+	}
+
+	.panel__stat p {
+		max-width: 22ch;
+		font-size: var(--font-size-small);
+		color: var(--color-dark-text-muted);
+	}
+
+	@media (min-width: 768px) {
+		.panel {
+			margin-top: var(--space-9);
+		}
+
+		.panel__ui,
+		.panel__text,
+		.panel__stat {
+			padding: var(--space-6);
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.panel {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+
+		.panel__ui {
+			grid-column: span 7;
+			min-height: var(--size-card-min);
+		}
+
+		.panel__side {
+			grid-column: span 5;
+		}
+	}
+
+	/* ---------- Вміст «екранів» ---------- */
+	.callmeta {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-3);
+	}
+
+	/* «звукова хвиля» у спокої; рух — на етапі анімацій */
+	.wave {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--size-wave-bar);
+		height: var(--size-wave);
+	}
+
+	.wave i {
+		width: var(--size-wave-bar);
+		height: 100%;
+		border-radius: var(--radius-xs);
+		background: var(--color-text);
+		transform: scaleY(0.3);
+	}
+
+	.line {
+		display: grid;
+		grid-template-columns: var(--size-speaker-sm) 1fr;
+		gap: var(--space-3);
+		padding: var(--space-3) 0;
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-lead);
+	}
+
+	@media (min-width: 768px) {
+		.line {
+			grid-template-columns: var(--size-speaker) 1fr;
+		}
+	}
+
+	.who {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--line-height-speaker);
+		letter-spacing: var(--letter-spacing-label);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.line--nora .who {
+		color: var(--color-text);
+	}
+
+	.ui-foot {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+		padding-top: var(--space-4);
+		border-top: var(--border-width) solid var(--color-line);
+	}
+
+	/* мітки в «екранах» — звичайна товщина, як у дизайні */
+	.panel :global(.tagbox) {
+		font-weight: var(--font-weight-regular);
+	}
+
+	.cal {
+		display: grid;
+		grid-template-columns: var(--size-cal-row) 1fr;
+		font-size: var(--font-size-caption);
+	}
+
+	.cal__t {
+		height: var(--size-cal-row);
+		padding-top: var(--space-2);
+		border-top: var(--border-width) solid var(--color-line);
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		line-height: var(--line-height-none);
+		color: var(--color-text-muted);
+	}
+
+	.cal__s {
+		height: var(--size-cal-row);
+		padding: calc(var(--space-3) / 2) 0;
+		border-top: var(--border-width) solid var(--color-line);
+	}
+
+	.sms {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		min-height: var(--size-sms-min);
+		padding-top: var(--space-4);
+	}
+
+	.sms time {
+		align-self: center;
+		padding: var(--space-1) 0;
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		line-height: var(--line-height-none);
+		color: var(--color-text-muted);
+	}
+
+	.bubble {
+		max-width: 80%;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-bubble);
+	}
+
+	.bubble--nora {
+		align-self: flex-end;
+		background: var(--color-text);
+		color: var(--color-white);
+	}
+
+	.queue li {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-3) 0;
+		border-bottom: var(--border-width) solid var(--color-line);
+		font-size: var(--font-size-small);
+	}
+
+	.queue small {
+		display: block;
+		font-size: var(--font-size-label);
+		color: var(--color-text-muted);
+	}
+</style>

@@ -94,6 +94,8 @@
   --line-height-title: 1.25;    /* h3, цитати */
   --line-height-lead: 1.5;
   --line-height-body: 1.55;
+  --line-height-bubble: 1.45;   /* бульбашки SMS */
+  --line-height-speaker: 1.9;   /* мітка «CALLER / NORA» у розмові */
 
   --letter-spacing-wordmark: -0.045em;
   --letter-spacing-tightest: -0.03em; /* ціни, цифри */
@@ -185,6 +187,13 @@
   --size-step-dot: 9px;          /* крапка кроку на лінії прогресу */
   --size-switch-w: 36px;         /* перемикач */
   --size-switch-h: 20px;
+  --size-ui-card: 520px;         /* макс. ширина «екрана продукту» у features */
+  --size-speaker: 64px;          /* колонка «CALLER / NORA» у розмові */
+  --size-speaker-sm: 52px;       /* те саме на мобайлі і в hero */
+  --size-cal-row: 56px;          /* рядок календаря */
+  --size-sms-min: 280px;         /* мін. висота SMS-переписки */
+  --size-wave: 14px;             /* висота «звукової хвилі» */
+  --size-wave-bar: 2px;          /* ширина смужки хвилі */
 
   /* Шапка і мобільне меню */
   --size-header: 72px;           /* висота шапки */

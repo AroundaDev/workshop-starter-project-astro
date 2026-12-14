@@ -14,6 +14,7 @@ import { Image } from 'astro:assets';
 import Avatar from '../ui/Avatar.astro';
 import Badge from '../ui/Badge.astro';
 import Button from '../ui/Button.astro';
+import CalendarSlot from '../ui/CalendarSlot.astro';
 import FlowerBackground from '../ui/FlowerBackground.astro';
 import Icon from '../ui/Icon.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
@@ -112,11 +113,11 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 						<div class="call__body">
 							<div class="call__slot">
 								<span class="label">2:30</span>
-								<span class="slot"><span>Check-up</span><small>45 min</small></span>
+								<span class="call__slot-box"><CalendarSlot title="Check-up" meta="45 min" /></span>
 							</div>
 							<div class="call__slot">
 								<span class="label">3:30</span>
-								<span class="slot slot--new"><span>Maya R. · Deep tissue</span><small>New · by Nora</small></span>
+								<span class="call__slot-box"><CalendarSlot title="Maya R. · Deep tissue" meta="New · by Nora" isNew /></span>
 							</div>
 						</div>
 					</div>
@@ -420,28 +421,8 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 		font-size: var(--font-size-caption);
 	}
 
-	.slot {
-		display: flex;
-		justify-content: space-between;
-		align-items: center;
-		gap: var(--space-2);
+	.call__slot-box {
 		height: var(--size-control-sm);
-		padding: calc(var(--space-3) / 2) var(--space-3);
-		border-radius: var(--radius-sm);
-		background: var(--color-surface);
-	}
-
-	.slot small {
-		color: var(--color-text-muted);
-	}
-
-	.slot--new {
-		background: var(--color-text);
-		color: var(--color-white);
-	}
-
-	.slot--new small {
-		color: var(--color-on-ink-muted);
 	}
 
 	.call__meta {
