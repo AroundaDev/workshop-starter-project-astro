@@ -1,0 +1,189 @@
+---
+/*
+ * Footer — темний підвал сайту.
+ * Зверху: коротка примітка про компанію і три колонки посилань.
+ * Посередині: величезне слово «Nora», яке завжди розтягується на всю ширину контейнера.
+ * Знизу: копірайт.
+ *
+ * Десктоп: примітка на 4 колонки, посилання з 6-ї колонки по 2 колонки кожне.
+ * Планшет: примітка на всю ширину, посилання по 3 колонки.
+ * Мобайл: посилання по дві в ряд.
+ */
+const navs = [
+	{
+		title: 'Product',
+		links: [
+			{ label: 'How it works', href: '#how' },
+			{ label: 'Features', href: '#features' },
+			{ label: 'Pricing', href: '#pricing' },
+		],
+	},
+	{
+		title: 'Company',
+		links: [
+			{ label: 'Contact', href: '#' },
+			{ label: 'Log in', href: '#' },
+		],
+	},
+	{
+		title: 'Legal',
+		links: [
+			{ label: 'Privacy', href: '#' },
+			{ label: 'Terms', href: '#' },
+		],
+	},
+];
+---
+
+<footer class="is-dark footer">
+	<div class="container">
+		<div class="foot">
+			<p class="foot__note">
+				Nora Labs, Inc. · San Francisco, CA. The AI receptionist for clinics, salons, studios and home-service
+				teams.
+			</p>
+			{
+				navs.map((nav) => (
+					<nav class="foot__nav" aria-label={nav.title}>
+						<h4 class="label">{nav.title}</h4>
+						<ul>
+							{nav.links.map((link) => (
+								<li>
+									<a href={link.href}>{link.label}</a>
+								</li>
+							))}
+						</ul>
+					</nav>
+				))
+			}
+		</div>
+		<div class="wm-wrap" aria-hidden="true"><span class="wordmark" data-wordmark>Nora</span></div>
+		<div class="copy">
+			<span>© 2026 Nora Labs, Inc.</span>
+			<span>Every call answered.</span>
+		</div>
+	</div>
+</footer>
+
+<script>
+	// Підбирає розмір слова «Nora», щоб воно точно заповнило ширину контейнера.
+	// Перераховує, коли змінюється ширина підвалу, саме слово (стилі/шрифт) або довантажився шрифт.
+	document.querySelectorAll<HTMLElement>('[data-wordmark]').forEach((el) => {
+		const parent = el.parentElement;
+		if (!parent) return;
+		const fit = () => {
+			el.style.fontSize = '100px';
+			const natural = el.scrollWidth;
+			if (!natural) return;
+			el.style.fontSize = (98.5 * parent.clientWidth) / natural + 'px';
+		};
+		const observer = new ResizeObserver(fit);
+		observer.observe(parent);
+		observer.observe(el);
+		document.fonts.ready.then(fit);
+	});
+</script>
+
+<style>
+	.footer {
+		padding-top: var(--space-9);
+	}
+
+	.foot {
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+		column-gap: var(--col-gap);
+		padding-bottom: var(--space-5);
+	}
+
+	.foot__note {
+		grid-column: 1 / -1;
+		max-width: 32ch;
+		margin-bottom: var(--space-8);
+		font-size: var(--font-size-small);
+		color: var(--color-text-muted);
+	}
+
+	.foot__nav {
+		grid-column: span 6;
+		margin-bottom: var(--space-6);
+	}
+
+	.foot h4 {
+		margin-bottom: var(--space-4);
+	}
+
+	.foot ul {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--font-size-small);
+	}
+
+	.foot a {
+		text-decoration: none;
+		transition: opacity var(--duration-fast);
+	}
+
+	.foot a:hover {
+		opacity: var(--opacity-hover);
+	}
+
+	.wm-wrap {
+		overflow: hidden;
+		padding-top: var(--space-2);
+	}
+
+	.wordmark {
+		display: inline-block;
+		vertical-align: top;
+		margin-bottom: -0.2em;
+		font-family: var(--font-display);
+		font-size: var(--font-size-wordmark);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-none);
+		letter-spacing: var(--letter-spacing-wordmark);
+		white-space: nowrap;
+		color: var(--color-dark-text);
+	}
+
+	.copy {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--space-5);
+		padding-block: var(--space-5);
+		border-top: var(--border-width) solid var(--color-line);
+		font-size: var(--font-size-caption);
+		color: var(--color-text-muted);
+	}
+
+	@media (min-width: 768px) {
+		.foot {
+			padding-bottom: var(--space-9);
+		}
+
+		.foot__nav {
+			grid-column: span 3;
+			margin-bottom: 0;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.foot__note {
+			grid-column: 1 / span 4;
+			margin-bottom: 0;
+		}
+
+		.foot__nav {
+			grid-column: span 2;
+		}
+
+		.foot__nav:first-of-type {
+			grid-column: 6 / span 2;
+		}
+	}
+</style>
