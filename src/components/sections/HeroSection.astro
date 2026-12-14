@@ -1,0 +1,461 @@
+---
+/*
+ * HeroSection — перший екран: мітка, заголовок, підзаголовок, дві кнопки
+ * і «бенто» з чотирьох плиток (фото, статуси налаштування, потік контактів, картка дзвінка).
+ *
+ * Статичний етап: картка дзвінка показує фінальний стан (запис у календарі),
+ * потік контактів стоїть на місці. Анімації додамо на останньому етапі.
+ *
+ * Десктоп: плитки в сітці 12 колонок, 2 ряди.
+ * Планшет: фото на всю ширину, статуси + контакти в ряд, картка дзвінка на всю ширину.
+ * Мобайл: одна колонка, фото вертикальне, кнопки на всю ширину.
+ */
+import { Image } from 'astro:assets';
+import Avatar from '../ui/Avatar.astro';
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import FlowerBackground from '../ui/FlowerBackground.astro';
+import Icon from '../ui/Icon.astro';
+import SectionHeading from '../ui/SectionHeading.astro';
+import StatusRow from '../ui/StatusRow.astro';
+import heroPhoto from '../../assets/images/hero-desk.jpg';
+import flower from '../../assets/images/flower-hero.jpg';
+
+type Tone = '1' | '2' | '3' | '4' | '5';
+const people: { initials: string; name: string; note: string; tone: Tone }[] = [
+	{ initials: 'DW', name: 'Dana Whitfield', note: 'Regular · Tue 4 pm', tone: '2' },
+	{ initials: 'MR', name: 'Maya Reyes', note: 'Massage · 6 visits', tone: '3' },
+	{ initials: 'JT', name: 'James Turner', note: 'New client', tone: '4' },
+	{ initials: 'AL', name: 'Aisha Lopez', note: 'Facial · monthly', tone: '1' },
+	{ initials: 'SK', name: 'Sam Kim', note: 'Gift card', tone: '5' },
+	{ initials: 'EB', name: 'Ella Brooks', note: 'Massage · 2 visits', tone: '2' },
+	{ initials: 'RN', name: 'Rohan Nair', note: 'Regular · Fri 6 pm', tone: '3' },
+	{ initials: 'CF', name: 'Chloe Fox', note: 'New client', tone: '4' },
+];
+---
+
+<section class="hero">
+	<div class="container">
+		<SectionHeading
+			level="h1"
+			align="center"
+			label="AI receptionist for service businesses"
+			lead="Nora answers your business phone and texts 24/7, books straight into your calendar and hands over to you when a caller asks for a person. Keep your number."
+			class="hero__heading"
+		>
+			Every call answered,<br />every client <em class="key">booked</em>
+		</SectionHeading>
+
+		<div class="hero__actions">
+			<Button href="#pricing" arrow>Start free trial</Button>
+			<Button href="#features" variant="quiet">Hear a call</Button>
+		</div>
+
+		<div class="bento">
+			<!-- Фото -->
+			<figure class="tile tile--photo">
+				<Image
+					src={heroPhoto}
+					alt="Front-desk assistant working on a laptop"
+					widths={[480, 644]}
+					sizes="(min-width: 1024px) 40vw, 100vw"
+					class="tile__cover"
+					loading="eager"
+				/>
+				<figcaption class="photo-note">
+					<Badge variant="glass" live>Answering as [your business]</Badge>
+				</figcaption>
+			</figure>
+
+			<!-- Статуси налаштування на «квітці» -->
+			<div class="tile tile--flower" aria-label="Setup progress">
+				<FlowerBackground image={flower} position="60% 45%" />
+				<div class="statuses">
+					<StatusRow icon="check" tag="Done">Account set up</StatusRow>
+					<StatusRow icon="check" tag="1,284">Contacts imported</StatusRow>
+					<StatusRow icon="phone" tag="Live" live dark>(415) 555-0142</StatusRow>
+				</div>
+			</div>
+
+			<!-- Потік контактів -->
+			<div class="tile tile--contacts">
+				<div class="contacts__head">
+					<span class="label">Importing</span>
+					<span class="label num">1,284</span>
+				</div>
+				<div class="contacts__flow" aria-hidden="true">
+					<div class="contacts__track">
+						{
+							[...people, ...people].map((p) => (
+								<div class="person">
+									<Avatar initials={p.initials} tone={p.tone} />
+									<span>
+										<b>{p.name}</b>
+										<small>{p.note}</small>
+									</span>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</div>
+
+			<!-- Картка дзвінка (фінальний стан: запис у календарі) -->
+			<div class="tile tile--dark">
+				<div class="call" role="group" aria-label="Nora answers a call and books it">
+					<div class="call__card">
+						<div class="call__head">
+							<Icon name="phone" size="sm" />
+							<span class="label call__title">Incoming call · Maya R.</span>
+							<span class="label num">00:00</span>
+						</div>
+						<div class="call__body">
+							<div class="call__slot">
+								<span class="label">2:30</span>
+								<span class="slot"><span>Check-up</span><small>45 min</small></span>
+							</div>
+							<div class="call__slot">
+								<span class="label">3:30</span>
+								<span class="slot slot--new"><span>Maya R. · Deep tissue</span><small>New · by Nora</small></span>
+							</div>
+						</div>
+					</div>
+					<div class="call__meta">
+						<span class="label call__done"><Icon name="check" />Booked by Nora · text sent</span>
+						<Badge variant="night">Booked</Badge>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	/* ---------- Текст і кнопки (mobile-first) ---------- */
+	.hero {
+		padding-top: var(--space-8);
+		padding-bottom: var(--space-9);
+	}
+
+	.hero :global(.hero__heading) {
+		gap: 0;
+	}
+
+	.hero :global(.hero__heading h1) {
+		margin-top: var(--space-5);
+	}
+
+	.hero :global(.hero__heading .lead) {
+		margin-top: var(--space-5);
+	}
+
+	.hero__actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: var(--space-3);
+		margin-top: var(--space-7);
+	}
+
+	.hero__actions :global(.btn) {
+		width: 100%;
+	}
+
+	@media (min-width: 768px) {
+		.hero {
+			padding-top: var(--space-10);
+			padding-bottom: var(--space-10);
+		}
+
+		.hero__actions :global(.btn) {
+			width: auto;
+		}
+	}
+
+	/* ---------- Бенто ---------- */
+	.bento {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--space-2);
+		margin-top: var(--space-8);
+	}
+
+	.tile {
+		position: relative;
+		min-width: 0;
+		margin: 0;
+		overflow: hidden;
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+	}
+
+	.tile--photo {
+		aspect-ratio: 4 / 5;
+	}
+
+	.tile--flower,
+	.tile--contacts {
+		height: var(--size-bento-tile);
+	}
+
+	.tile--dark {
+		min-height: var(--size-bento-dark-min);
+	}
+
+	@media (min-width: 768px) {
+		.bento {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			margin-top: var(--space-9);
+		}
+
+		.tile--photo {
+			grid-column: span 12;
+			aspect-ratio: 16 / 11;
+		}
+
+		.tile--flower {
+			grid-column: span 7;
+		}
+
+		.tile--contacts {
+			grid-column: span 5;
+		}
+
+		.tile--dark {
+			grid-column: span 12;
+		}
+	}
+
+	@media (min-width: 1024px) {
+		.bento {
+			grid-template-rows: repeat(2, var(--size-bento-row));
+		}
+
+		.tile--photo {
+			grid-column: span 5;
+			grid-row: span 2;
+			aspect-ratio: auto;
+		}
+
+		.tile--flower {
+			grid-column: span 4;
+			height: auto;
+		}
+
+		.tile--contacts {
+			grid-column: span 3;
+			height: auto;
+		}
+
+		.tile--dark {
+			grid-column: span 7;
+			min-height: 0;
+		}
+	}
+
+	/* ---------- Фото ---------- */
+	.tile :global(.tile__cover) {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 50% 30%;
+	}
+
+	/* на мобайлі чіп ховаємо, як у дизайні */
+	.photo-note {
+		position: absolute;
+		left: var(--space-3);
+		right: var(--space-3);
+		bottom: var(--space-3);
+		display: none;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-2);
+	}
+
+	@media (min-width: 768px) {
+		.photo-note {
+			display: flex;
+		}
+	}
+
+	/* ---------- Статуси ---------- */
+	.statuses {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-2);
+		height: 100%;
+		padding: var(--space-5);
+	}
+
+	@media (min-width: 1440px) {
+		.statuses {
+			padding: var(--space-6);
+		}
+	}
+
+	/* ---------- Контакти ---------- */
+	.tile--contacts {
+		display: flex;
+		flex-direction: column;
+		padding-top: var(--space-5);
+	}
+
+	.contacts__head {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 0 var(--space-5);
+	}
+
+	/* верх і низ списку плавно зникають */
+	.contacts__flow {
+		position: relative;
+		flex: 1;
+		margin-top: var(--space-4);
+		overflow: hidden;
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0, var(--color-text) 18%, var(--color-text) 78%, transparent 100%);
+		mask-image: linear-gradient(to bottom, transparent 0, var(--color-text) 18%, var(--color-text) 78%, transparent 100%);
+	}
+
+	.contacts__track {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: 0 var(--space-4);
+	}
+
+	.person {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		width: max-content;
+		max-width: 100%;
+		height: var(--size-row);
+		padding: 0 var(--space-3) 0 calc(var(--space-3) / 2);
+		border-radius: var(--radius-full);
+		background: var(--color-raised);
+	}
+
+	.person:nth-child(even) {
+		margin-left: var(--space-6);
+	}
+
+	.person b {
+		display: block;
+		font-size: var(--font-size-caption);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--line-height-label);
+		white-space: nowrap;
+	}
+
+	.person small {
+		display: block;
+		font-size: var(--font-size-micro);
+		color: var(--color-text-muted);
+		white-space: nowrap;
+	}
+
+	/* ---------- Картка дзвінка ---------- */
+	.tile--dark {
+		display: grid;
+		place-items: center;
+		padding: var(--space-5);
+		background: var(--color-dark-bg);
+		color: var(--color-dark-text);
+	}
+
+	@media (min-width: 768px) {
+		.tile--dark {
+			padding: var(--space-6);
+		}
+	}
+
+	.call {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		width: min(100%, var(--size-call-card));
+	}
+
+	.call__card {
+		padding: var(--space-4);
+		border-radius: var(--radius-md);
+		background: var(--color-raised);
+		color: var(--color-text);
+	}
+
+	.call__head {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		padding-bottom: var(--space-3);
+		border-bottom: var(--border-width) solid var(--color-line);
+	}
+
+	.call__title {
+		flex: 1;
+	}
+
+	.call__body {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-2);
+		height: var(--size-live-ui-body);
+		margin-top: var(--space-3);
+	}
+
+	.call__slot {
+		display: grid;
+		grid-template-columns: var(--size-control-sm) 1fr;
+		align-items: center;
+		gap: var(--space-3);
+		height: var(--size-row);
+		font-size: var(--font-size-caption);
+	}
+
+	.slot {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--space-2);
+		height: var(--size-control-sm);
+		padding: calc(var(--space-3) / 2) var(--space-3);
+		border-radius: var(--radius-sm);
+		background: var(--color-surface);
+	}
+
+	.slot small {
+		color: var(--color-text-muted);
+	}
+
+	.slot--new {
+		background: var(--color-text);
+		color: var(--color-white);
+	}
+
+	.slot--new small {
+		color: var(--color-on-ink-muted);
+	}
+
+	.call__meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding-inline: var(--space-1);
+	}
+
+	.call__done {
+		display: flex;
+		align-items: center;
+		gap: calc(var(--space-3) / 2);
+		color: var(--color-dark-text-muted);
+	}
+</style>

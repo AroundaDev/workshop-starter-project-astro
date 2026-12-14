@@ -2,7 +2,7 @@
 /*
  * Avatar — кружечок з ініціалами людини.
  *
- * tone — колір фону: 1 (за замовчуванням), 2, 3, 4 або dark.
+ * tone — колір фону: 1 (за замовчуванням), 2, 3, 4, 5 або dark.
  * ring — тонке кільце кольору фону (коли аватари накладаються один на одного).
  *
  * Використання:
@@ -11,7 +11,7 @@
  */
 interface Props {
 	initials: string;
-	tone?: '1' | '2' | '3' | '4' | 'dark';
+	tone?: '1' | '2' | '3' | '4' | '5' | 'dark';
 	ring?: boolean;
 	class?: string;
 }
@@ -50,6 +50,10 @@ const { initials, tone = '1', ring = false, class: className } = Astro.props;
 
 	.av--4 {
 		background: var(--color-avatar-4);
+	}
+
+	.av--5 {
+		background: var(--color-avatar-5);
 	}
 
 	.av--dark {

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/sections/Header.astro';
+import HeroSection from '../components/sections/HeroSection.astro';
 ---
 
 <BaseLayout
@@ -9,16 +10,6 @@ import Header from '../components/sections/Header.astro';
 >
 	<Header />
 	<main id="top">
-		<!-- Секції додаватимемо сюди по одній. Тимчасова висота — щоб перевірити шапку при прокрутці -->
-		<div class="placeholder container">
-			<p class="label">Sections coming next</p>
-		</div>
+		<HeroSection />
 	</main>
 </BaseLayout>
-
-<style>
-	.placeholder {
-		min-height: 200vh;
-		padding-block: var(--space-10);
-	}
-</style>

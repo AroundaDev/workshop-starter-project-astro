@@ -7,10 +7,12 @@
  *   glass   — напівпрозора біла поверх фото («Dental clinic»)
  *   soft    — сіра мітка в картках («Returning patient»)
  *   ink     — графітова, виділена («Booked», «Most popular»)
+ *   night   — темно-сіра, для темного фону («Booked» у темній плитці)
  *   white   — біла, суцільна (на сірих картках)
  *   tag     — квадратніша моно-мітка в рядку статусу («DONE», «LIVE»)
  *
  * Додатково:
+ *   mark — ромбик перед текстом (тільки для section; у дизайні не використовується)
  *   mono — моноширинний шрифт великими літерами (у section і tag увімкнено завжди)
  *   live — коралова крапка, що пульсує, перед текстом
  *   icon — іконка перед текстом
@@ -25,20 +27,21 @@ import Icon, { type IconName } from './Icon.astro';
 import LiveDot from './LiveDot.astro';
 
 interface Props {
-	variant?: 'section' | 'glass' | 'soft' | 'ink' | 'white' | 'tag';
+	variant?: 'section' | 'glass' | 'soft' | 'ink' | 'night' | 'white' | 'tag';
 	mono?: boolean;
+	mark?: boolean;
 	live?: boolean;
 	icon?: IconName;
 	class?: string;
 }
 
-const { variant = 'soft', mono = false, live = false, icon, class: className } = Astro.props;
+const { variant = 'soft', mono = false, mark = false, live = false, icon, class: className } = Astro.props;
 
 const isMono = mono || variant === 'section' || variant === 'tag';
 ---
 
 <span class:list={['badge', `badge--${variant}`, { 'badge--mono': isMono }, className]}>
-	{variant === 'section' && <span class="badge__mark" aria-hidden="true" />}
+	{variant === 'section' && mark && <span class="badge__mark" aria-hidden="true" />}
 	{live && <LiveDot />}
 	{icon && <Icon name={icon} size="sm" />}
 	<slot />
@@ -102,6 +105,11 @@ const isMono = mono || variant === 'section' || variant === 'tag';
 	.badge--ink {
 		gap: calc(var(--space-3) / 2);
 		background: var(--color-dark-bg);
+		color: var(--color-dark-text);
+	}
+
+	.badge--night {
+		background: var(--color-dark-surface);
 		color: var(--color-dark-text);
 	}
 

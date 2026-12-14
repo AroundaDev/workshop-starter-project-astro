@@ -47,6 +47,7 @@
   --color-avatar-2: #d9d4cc;
   --color-avatar-3: #ccd1d9;
   --color-avatar-4: #dcd3cd;
+  --color-avatar-5: #d2d7d2;
   --color-avatar-dark: #3a3d46;
 
   /* ================= Шрифти ================= */
@@ -167,8 +168,11 @@
 
   /* Висоти блоків сторінки */
   --size-bento-row: 296px;       /* рядок плиток у hero */
+  --size-bento-tile: 320px;      /* висота плиток hero на планшеті й мобайлі */
+  --size-bento-dark-min: 300px;  /* мін. висота темної плитки hero на планшеті й мобайлі */
   --size-card-min: 440px;        /* мінімальна висота панелей і відгуків */
   --size-live-ui-body: 128px;    /* тіло картки дзвінка в hero */
+  --size-call-card: 420px;       /* макс. ширина картки дзвінка в hero */
 
   /* Шапка і мобільне меню */
   --size-header: 72px;           /* висота шапки */
