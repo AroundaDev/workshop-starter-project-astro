@@ -69,6 +69,8 @@
   --font-size-price: 4rem;      /* 64px — ціна тарифу */
   --font-size-metric: 3.5rem;   /* 56px — метрика у відгуку */
   --font-size-number: 2rem;     /* 32px — число в картці */
+  --font-size-logo-serif: 1.3125rem; /* 21px — курсивні назви в смузі логотипів */
+  --font-size-logo-plain: 1.0625rem; /* 17px — звичайні назви в смузі логотипів */
   --font-size-logo: 1.75rem;    /* 28px — логотип */
   --font-size-xl: 1.25rem;      /* 20px — заголовок тарифу */
   --font-size-lg: 1.125rem;     /* 18px — питання FAQ, кроки */
@@ -99,6 +101,8 @@
   --letter-spacing-snug: -0.01em;     /* h3 */
   --letter-spacing-button: -0.005em;
   --letter-spacing-label: 0.06em;     /* моно-мітки великими літерами */
+  --letter-spacing-wide: 0.08em;      /* моно-назви в смузі логотипів */
+  --letter-spacing-wider: 0.12em;     /* розріджені назви в смузі логотипів */
 
   /* ================= Відступи (крок 4px) ================= */
   --space-1: 0.25rem;  /* 4px */
@@ -173,6 +177,8 @@
   --size-card-min: 440px;        /* мінімальна висота панелей і відгуків */
   --size-live-ui-body: 128px;    /* тіло картки дзвінка в hero */
   --size-call-card: 420px;       /* макс. ширина картки дзвінка в hero */
+  --size-logo-cell: 96px;        /* висота клітинки логотипа */
+  --size-logo-cell-sm: 72px;     /* те саме на мобайлі */
 
   /* Шапка і мобільне меню */
   --size-header: 72px;           /* висота шапки */
