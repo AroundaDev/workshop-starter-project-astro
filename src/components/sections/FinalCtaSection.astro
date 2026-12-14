@@ -1,0 +1,79 @@
+---
+/*
+ * FinalCtaSection — фінальний заклик перед футером.
+ * Велике розмите фото квітки, а по центру скляна панель із заголовком і кнопкою.
+ * На мобайлі кнопка на всю ширину панелі.
+ */
+import Button from '../ui/Button.astro';
+import FlowerBackground from '../ui/FlowerBackground.astro';
+import flower from '../../assets/images/flower-final.jpg';
+---
+
+<section class="section final">
+	<div class="container">
+		<div class="final__card">
+			<FlowerBackground image={flower} blur="lg" position="50% 50%" />
+			<div class="final__panel">
+				<h2>Let Nora pick up <em class="key">the next</em> call</h2>
+				<p>14 days free. Setup takes 10 minutes, and you can keep your number.</p>
+				<Button href="#pricing" arrow class="final__btn">Start free trial</Button>
+			</div>
+		</div>
+	</div>
+</section>
+
+<style>
+	.final {
+		padding-top: 0;
+	}
+
+	.final__card {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		min-height: var(--size-final-card-sm);
+		padding: var(--space-3);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+	}
+
+	.final__panel {
+		position: relative;
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-5);
+		width: min(100%, var(--size-final-panel));
+		padding: var(--space-5);
+		border-radius: var(--radius-md);
+		text-align: center;
+		background: var(--color-glass-final);
+		-webkit-backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
+		backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
+	}
+
+	.final__panel p {
+		color: var(--color-text-on-accent);
+	}
+
+	.final__panel :global(.final__btn) {
+		width: 100%;
+	}
+
+	@media (min-width: 768px) {
+		.final__card {
+			min-height: var(--size-final-card);
+			padding: var(--space-6);
+		}
+
+		.final__panel {
+			padding: var(--space-7);
+		}
+
+		.final__panel :global(.final__btn) {
+			width: auto;
+		}
+	}
+</style>
