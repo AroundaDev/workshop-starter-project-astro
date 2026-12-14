@@ -1,0 +1,257 @@
+---
+/*
+ * PricingSection — «Simple plans. Start free for 14 days.»: перемикач Monthly / Yearly,
+ * три тарифи (середній — виділений, на «квітці») і рядок гарантій.
+ *
+ * Десктоп: 3 тарифи в ряд; заголовок ліворуч, підзаголовок праворуч.
+ * Планшет: тарифи в одну колонку.
+ * Мобайл: усе в одну колонку.
+ * Річні ціни поки умовні (−20%), як позначено в дизайні. «Прокрутка» цифр — на етапі анімацій.
+ */
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import Card from '../ui/Card.astro';
+import FlowerBackground from '../ui/FlowerBackground.astro';
+import Icon, { type IconName } from '../ui/Icon.astro';
+import Tab from '../ui/Tab.astro';
+import TabList from '../ui/TabList.astro';
+import flower from '../../assets/images/flower-pricing.jpg';
+
+const plans = [
+	{ name: 'Solo', price: 49, note: 'For one-person businesses', features: ['1 business number', '300 call minutes', 'Unlimited texts', '1 calendar'] },
+	{ name: 'Team', price: 129, note: 'For teams of 2–10', features: ['3 business numbers', '1,000 call minutes', 'Missed-call follow-ups', 'Per-staff calendars'], featured: true },
+	{ name: 'Practice', price: 299, note: 'For multi-location businesses', features: ['Unlimited numbers', '3,000 call minutes', 'Custom call flows', 'Priority support'] },
+];
+
+// річна ціна — умовні −20% (у дизайні позначено: «потрібно від клієнта»)
+const yearly = (monthly: number) => Math.round(monthly * 0.8);
+
+const notes: { icon: IconName; text: string }[] = [
+	{ icon: 'credit-card', text: 'No card for the trial' },
+	{ icon: 'arrows-clockwise', text: 'Cancel anytime' },
+	{ icon: 'phone', text: 'Keep your number' },
+];
+---
+
+<section class="section pricing" id="pricing">
+	<div class="container">
+		<div class="pricing__split">
+			<h2>Simple plans. Start free for 14&nbsp;days.</h2>
+			<p class="lead">No card to start, no contract. Pick a plan when your trial ends, or walk away.</p>
+		</div>
+
+		<div class="pricing__billing">
+			<TabList label="Billing period" mode="toggle">
+				<Tab mode="toggle" selected data-period="m">Monthly</Tab>
+				<Tab mode="toggle" data-period="y">Yearly <Badge variant="ink" mono class="pricing__save">−20%</Badge></Tab>
+			</TabList>
+		</div>
+
+		<div class="plans">
+			{
+				plans.map((plan) => (
+					<Card as="article" variant={plan.featured ? 'blush' : 'surface'} lift class:list={['plan', { 'plan--featured': plan.featured }]}>
+						{plan.featured && <FlowerBackground image={flower} blur="md" position="30% 72%" wash />}
+						<div class="plan__top">
+							<h3>{plan.name}</h3>
+							{plan.featured && <Badge variant="ink" mono>Most popular</Badge>}
+						</div>
+						<div>
+							<div class="price">
+								<b class="num" data-m={plan.price} data-y={yearly(plan.price)}>
+									${plan.price}
+								</b>
+								<span data-per>/ month</span>
+							</div>
+							<p class="small plan__note">{plan.note}</p>
+						</div>
+						<ul>
+							{plan.features.map((f) => (
+								<li>
+									<Icon name="check" size="lg" />
+									{f}
+								</li>
+							))}
+						</ul>
+						<Button href="#" variant={plan.featured ? 'primary' : 'outline'} fullWidth class="plan__btn">
+							Start free trial
+						</Button>
+					</Card>
+				))
+			}
+		</div>
+
+		<div class="plans-note">
+			{
+				notes.map((n) => (
+					<span>
+						<Icon name={n.icon} size="lg" />
+						{n.text}
+					</span>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	// Monthly / Yearly: міняємо ціни й підпис під ними
+	const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-period]')];
+	const prices = [...document.querySelectorAll<HTMLElement>('.price b[data-m]')];
+	const pers = [...document.querySelectorAll<HTMLElement>('[data-per]')];
+
+	const setPeriod = (period: 'm' | 'y') => {
+		buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
+		prices.forEach((p) => (p.textContent = `$${p.dataset[period]}`));
+		pers.forEach((s) => (s.textContent = period === 'y' ? '/ month, billed yearly' : '/ month'));
+	};
+
+	buttons.forEach((b) => b.addEventListener('click', () => setPeriod(b.dataset.period === 'y' ? 'y' : 'm')));
+</script>
+
+<style>
+	.pricing {
+		padding-top: 0;
+	}
+
+	/* ---------- Заголовок ---------- */
+	.pricing__split {
+		display: grid;
+		grid-template-columns: 1fr;
+		row-gap: var(--space-5);
+		align-items: end;
+	}
+
+	@media (min-width: 768px) {
+		.pricing__split {
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			column-gap: var(--col-gap);
+		}
+
+		.pricing__split h2 {
+			grid-column: 1 / span 6;
+		}
+
+		.pricing__split .lead {
+			grid-column: 8 / span 5;
+		}
+	}
+
+	/* ---------- Перемикач ---------- */
+	.pricing__billing {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--space-4);
+		margin-top: var(--space-7);
+	}
+
+	.pricing__billing :global(.pricing__save) {
+		height: var(--size-pill-sm);
+		padding: 0 var(--space-2);
+		font-size: var(--font-size-nano);
+	}
+
+	/* ---------- Тарифи ---------- */
+	.plans {
+		display: grid;
+		grid-template-columns: 1fr;
+		gap: var(--space-2);
+		margin-top: var(--space-6);
+	}
+
+	@media (min-width: 1024px) {
+		.plans {
+			grid-template-columns: repeat(3, 1fr);
+		}
+	}
+
+	.plans :global(.plan > *) {
+		position: relative;
+		z-index: 1;
+	}
+
+	.plans :global(.plan > .flower) {
+		position: absolute;
+		inset: 0;
+		z-index: 0;
+	}
+
+	.plan__top {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		min-height: var(--size-pill);
+	}
+
+	.plan__top h3 {
+		font-size: var(--font-size-xl);
+	}
+
+	.price {
+		display: flex;
+		align-items: baseline;
+		gap: var(--space-2);
+	}
+
+	.price b {
+		font-family: var(--font-display);
+		font-size: var(--font-size-price);
+		font-weight: var(--font-weight-light);
+		line-height: var(--line-height-none);
+		letter-spacing: var(--letter-spacing-tightest);
+	}
+
+	.price span {
+		font-size: var(--font-size-small);
+		color: var(--color-text-muted);
+	}
+
+	.plan__note {
+		margin-top: var(--space-2);
+	}
+
+	.plans ul {
+		border-top: var(--border-width) solid var(--color-line);
+	}
+
+	.plans li {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		padding: var(--space-3) 0;
+		border-bottom: var(--border-width) solid var(--color-line);
+		font-size: var(--font-size-button);
+	}
+
+	.plans :global(.plan__btn) {
+		margin-top: auto;
+	}
+
+	/* ---------- Виділений тариф ---------- */
+	.plans :global(.plan--featured) ul,
+	.plans :global(.plan--featured) li {
+		border-color: var(--color-ink-border);
+	}
+
+	.plans :global(.plan--featured) .price span,
+	.plans :global(.plan--featured) .plan__note {
+		color: var(--color-text-on-accent);
+	}
+
+	/* ---------- Гарантії ---------- */
+	.plans-note {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-6);
+		margin-top: var(--space-5);
+		font-size: var(--font-size-small);
+		color: var(--color-text-muted);
+	}
+
+	.plans-note span {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+	}
+</style>

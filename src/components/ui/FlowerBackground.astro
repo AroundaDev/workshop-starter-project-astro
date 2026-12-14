@@ -6,6 +6,7 @@
  *
  * blur — сила розмиття: sm (hero), md (виділений тариф), lg (фінальний блок).
  * position — яку частину фото показувати, як у дизайні: «60% 45%».
+ * wash — біла «вуаль» зверху (виділений тариф).
  *
  * Використання:
  *   import flower from '../../assets/images/flower-hero.jpg';
@@ -18,14 +19,18 @@ interface Props {
 	image: ImageMetadata;
 	blur?: 'sm' | 'md' | 'lg';
 	position?: string;
+	wash?: boolean;
 	class?: string;
 }
 
-const { image, blur = 'sm', position = '50% 50%', class: className } = Astro.props;
+const { image, blur = 'sm', position = '50% 50%', wash = false, class: className } = Astro.props;
+
+// розміри копій фото — не більші за оригінал
+const widths = [...new Set([Math.min(640, image.width), image.width])];
 ---
 
-<div class:list={['flower', `flower--${blur}`, className]} aria-hidden="true">
-	<Image src={image} alt="" widths={[640, 1024]} sizes="(min-width: 1024px) 50vw, 100vw" style={`object-position: ${position}`} />
+<div class:list={['flower', `flower--${blur}`, { 'flower--wash': wash }, className]} aria-hidden="true">
+	<Image src={image} alt="" widths={widths} sizes="(min-width: 1024px) 50vw, 100vw" style={`object-position: ${position}`} />
 </div>
 
 <style>
@@ -58,6 +63,14 @@ const { image, blur = 'sm', position = '50% 50%', class: className } = Astro.pro
 
 	.flower--lg :global(img) {
 		filter: blur(var(--blur-xl)) saturate(1.1);
+	}
+
+	.flower--wash::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: var(--gradient-blush-wash);
 	}
 
 	/* зерно */

@@ -41,6 +41,7 @@
   --color-ink-faint: rgb(21 23 28 / 0.06);       /* найтонша рамка */
   --color-ink-track: rgb(21 23 28 / 0.1);        /* доріжка прогрес-бару */
   --color-on-ink-muted: #c9cbd1;
+  --color-text-on-accent: #2e3038;               /* другорядний текст на кораловому фоні */
   --color-ink-shade: rgb(21 23 28 / 0.28);       /* затемнення низу фото («How it works») */
   --color-ink-shade-strong: rgb(21 23 28 / 0.72);/* затемнення низу фото у відгуках */
   --color-on-photo-muted: rgb(255 255 255 / 0.78);/* другорядний текст на фото */                 /* бліде на графітовому (час у слоті календаря) */
@@ -84,6 +85,7 @@
   --font-size-caption: 0.8125rem; /* 13px — підписи, копірайт */
   --font-size-label: 0.75rem;   /* 12px — мітки, чіпи */
   --font-size-micro: 0.6875rem; /* 11px — моно-бейджі */
+  --font-size-nano: 0.625rem;   /* 10px — маленький бейдж «−20%» */
 
   --font-weight-light: 300;     /* заголовки Newsreader */
   --font-weight-regular: 400;
@@ -158,6 +160,9 @@
   --blur-lg: 16px;
   --blur-xl: 18px;      /* «квітка» у фінальному блоці */
 
+  /* Біла «вуаль» поверх «квітки» у виділеному тарифі */
+  --gradient-blush-wash: linear-gradient(180deg, rgb(255 255 255 / 0.55) 0%, rgb(255 255 255 / 0.2) 55%, rgb(255 255 255 / 0.35) 100%);
+
   /* Зерно поверх розмитого фото («квітки») */
   --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 
@@ -167,6 +172,7 @@
   --size-row: 44px;          /* рядок статусу, бургер */
   --size-avatar: 36px;
   --size-pill: 28px;         /* бейджі й чіпи */
+  --size-pill-sm: 22px;      /* маленький бейдж «−20%» */
   --size-icon-lg: 20px;
   --size-icon-md: 18px;
   --size-icon-sm: 16px;
