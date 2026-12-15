@@ -63,7 +63,7 @@ const corners = [
 
 <section class="section features" id="features">
 	<div class="container">
-		<div class="features__head">
+		<div class="features__head" data-reveal>
 			<h2>One assistant, four jobs off your desk</h2>
 			<TabList label="What Nora does">
 				{tabs.map((t, i) => <Tab selected={i === 0} controls={`panel-${i + 1}`} id={`tab-${i + 1}`} data-feature-tab>{t}</Tab>)}
@@ -318,6 +318,17 @@ const corners = [
 
 		.panel__side {
 			grid-column: span 5;
+		}
+	}
+
+	/* L1 · hover: product screens slightly lift, no shadows (only with a real mouse) */
+	.panel__ui {
+		transition: transform var(--duration-slow) var(--ease-p3);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.panel__ui:hover {
+			transform: translateY(var(--motion-lift));
 		}
 	}
 

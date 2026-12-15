@@ -80,38 +80,90 @@ const {
 </div>
 
 <script>
+	import { gsap, M, motionOn, onMotion, type MotionCtx } from '../../scripts/motion';
+
 	// Лінія під шапкою, коли сторінку прокручено
 	const header = document.querySelector<HTMLElement>('[data-header]');
 	const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
 	onScroll();
 	window.addEventListener('scroll', onScroll, { passive: true });
 
-	// Мобільне меню: відкрити / закрити (без анімації — її додамо на останньому етапі)
+	// Мобільне меню: відкрити / закрити.
+	// Без анімацій (або «менше руху» в налаштуваннях) — миттєво; з анімаціями — L1 нижче.
 	const menu = document.querySelector<HTMLElement>('[data-menu]');
 	const openBtn = document.querySelector<HTMLButtonElement>('[data-menu-open]');
 	const closeBtn = document.querySelector<HTMLButtonElement>('[data-menu-close]');
+	let menuTl: gsap.core.Timeline | null = null;
+	let lenis: MotionCtx['lenis'] = null;
+
+	const lockScroll = (on: boolean) => {
+		if (lenis) on ? lenis.stop() : lenis.start();
+		else document.body.style.overflow = on ? 'hidden' : '';
+	};
 
 	const openMenu = () => {
 		if (!menu || !openBtn) return;
 		menu.hidden = false;
 		openBtn.setAttribute('aria-expanded', 'true');
-		document.body.style.overflow = 'hidden';
-		menu.querySelector<HTMLElement>('.mmenu__link')?.focus({ preventScroll: true });
+		lockScroll(true);
+		const focusFirst = () => menu.querySelector<HTMLElement>('.mmenu__link')?.focus({ preventScroll: true });
+		if (!motionOn()) return focusFirst();
+
+		/* L1 · фон меню «виростає» з панелі шапки, потім пункти один за одним */
+		const bar = header?.querySelector('.header__in')?.getBoundingClientRect();
+		const W = innerWidth;
+		const H = innerHeight;
+		const from = bar
+			? `inset(${bar.top}px ${W - bar.right}px ${H - bar.bottom}px ${bar.left}px round 32px)`
+			: 'inset(0px 0px 100% 0px round 0px)';
+		const items = menu.querySelectorAll('.mmenu__link, .mmenu__foot > *');
+		menuTl?.kill();
+		menuTl = gsap
+			.timeline({ defaults: { ease: M.out }, onComplete: focusFirst })
+			.fromTo(menu, { clipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: M.grow })
+			.fromTo(menu.querySelector('.mmenu__top'), { autoAlpha: 0 }, { autoAlpha: 1, duration: M.quick }, 0.2)
+			.fromTo(items, { autoAlpha: 0, y: M.riseSm }, { autoAlpha: 1, y: 0, duration: M.item, stagger: M.items }, 0.25);
 	};
 
-	const closeMenu = () => {
+	const closeMenu = (then?: () => void) => {
 		if (!menu || menu.hidden || !openBtn) return;
-		menu.hidden = true;
-		openBtn.setAttribute('aria-expanded', 'false');
-		document.body.style.overflow = '';
-		openBtn.focus({ preventScroll: true });
+		const done = () => {
+			menu.hidden = true;
+			openBtn.setAttribute('aria-expanded', 'false');
+			lockScroll(false);
+			openBtn.focus({ preventScroll: true });
+			then?.();
+		};
+		if (!menuTl) return done();
+		/* L1 · вихід швидший за вхід (~300 мс) */
+		menuTl.eventCallback('onComplete', null);
+		menuTl.timeScale(M.exitSpeed).reverse().eventCallback('onReverseComplete', () => {
+			menuTl = null;
+			done();
+		});
 	};
+
+	let scrollToEl: MotionCtx['scrollToEl'] | null = null;
+	onMotion((ctx) => {
+		lenis = ctx.lenis;
+		scrollToEl = ctx.scrollToEl;
+	});
 
 	openBtn?.addEventListener('click', openMenu);
-	closeBtn?.addEventListener('click', closeMenu);
+	closeBtn?.addEventListener('click', () => closeMenu());
 	window.addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu());
-	// клік по посиланню в меню: закрити меню, браузер сам прокрутить до секції
-	menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeMenu));
+	// клік по посиланню в меню: закрити меню.
+	// Без анімацій до секції стрибає браузер; з анімаціями — спершу меню закривається, потім плавна прокрутка.
+	menu?.querySelectorAll('a').forEach((a) =>
+		a.addEventListener('click', (e) => {
+			const target = a.hash.length > 1 ? document.querySelector(a.hash) : null;
+			if (!scrollToEl || !target) return closeMenu();
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			const glide = scrollToEl;
+			closeMenu(() => glide(target));
+		}),
+	);
 	// якщо екран розширили до десктопа — меню більше не потрібне
 	window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => e.matches && closeMenu());
 </script>

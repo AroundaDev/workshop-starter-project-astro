@@ -254,6 +254,17 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 		}
 	}
 
+	/* L1 · hover: tiles slightly lift, no shadows (only with a real mouse) */
+	.tile {
+		transition: transform var(--duration-slow) var(--ease-p3);
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.tile:hover {
+			transform: translateY(var(--motion-lift));
+		}
+	}
+
 	/* ---------- Фото ---------- */
 	.tile :global(.tile__cover) {
 		position: absolute;

@@ -20,11 +20,11 @@ const logos: { name: string; style: Style }[] = [
 
 <section class="logos-section" aria-label="Businesses using Nora">
 	<div class="container">
-		<div class="logos-cap">
+		<div class="logos-cap" data-reveal>
 			<span class="label">Answering for</span>
 			<span class="small">Independent clinics, salons, studios and home-service teams</span>
 		</div>
-		<ul class="logos">
+		<ul class="logos" data-reveal>
 			{logos.map((logo) => <li class={`logo-${logo.style}`}>{logo.name}</li>)}
 		</ul>
 	</div>

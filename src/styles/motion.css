@@ -1,0 +1,16 @@
+/*
+ * Motion helpers (see src/scripts/motion/index.ts).
+ * html.anim      — motion is allowed and the script is starting;
+ * html.anim-on   — the script is running and owns everything below.
+ * Between the two, things that will animate in stay hidden so they don't flash.
+ * If the script never starts, the 2.5 s safety net removes .anim and all of this switches off.
+ */
+.anim:not(.anim-on) [data-reveal],
+.anim:not(.anim-on) [data-hero-in] {
+  visibility: hidden;
+}
+
+/* lines of a heading split for the line-by-line reveal */
+.split-line {
+  display: block;
+}

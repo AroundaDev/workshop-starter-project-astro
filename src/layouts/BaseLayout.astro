@@ -7,17 +7,24 @@
  *   <BaseLayout title="Назва сторінки" description="Опис для пошуковиків">
  *     ...секції сторінки...
  *   </BaseLayout>
+ *
+ *   motion — вмикає анімації сторінки (GSAP + Lenis, src/scripts/motion/).
+ *   Прапорець ставиться ще до показу сторінки; якщо анімації не запустились за 2,5 с,
+ *   сторінка показується статичною. Для відвідувачів з «менше руху» в налаштуваннях
+ *   анімації не вмикаються зовсім.
  */
 import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import '../styles/motion.css';
 
 interface Props {
 	title?: string;
 	description?: string;
+	motion?: boolean;
 }
 
-const { title = 'Workshop Astro Starter', description = '' } = Astro.props;
+const { title = 'Workshop Astro Starter', description = '', motion = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -32,8 +39,28 @@ const { title = 'Workshop Astro Starter', description = '' } = Astro.props;
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
+		{
+			motion && (
+				<script is:inline>
+					/* motion flag before paint, so animated content never flashes */
+					if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('anim');
+					/* safety net: motion not running after 2.5 s → show the static page */
+					setTimeout(function () {
+						var r = document.documentElement;
+						if (!r.classList.contains('anim-on')) r.classList.remove('anim');
+					}, 2500);
+				</script>
+			)
+		}
 	</head>
 	<body>
 		<slot />
+		{
+			motion && (
+				<script>
+					import '../scripts/motion';
+				</script>
+			)
+		}
 	</body>
 </html>

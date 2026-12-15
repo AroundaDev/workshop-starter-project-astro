@@ -26,11 +26,11 @@ const faqs = [
 
 <section class="section faq" id="faq">
 	<div class="container faq__grid">
-		<div class="faq__head">
+		<div class="faq__head" data-reveal>
 			<h2>Questions, answered</h2>
 			<p class="small">Still unsure? <a href="#">Call Nora yourself</a> at (415) 555-0142 and ask her.</p>
 		</div>
-		<div class="faq__list">
+		<div class="faq__list" data-reveal>
 			{faqs.map((item, i) => <AccordionItem question={item.q} open={i === 0}>{item.a}</AccordionItem>)}
 		</div>
 	</div>

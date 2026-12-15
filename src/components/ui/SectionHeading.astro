@@ -21,12 +21,14 @@ interface Props {
 	align?: 'start' | 'center';
 	id?: string;
 	class?: string;
+	/** Будь-які інші атрибути, напр. data-reveal для анімації */
+	[key: string]: unknown;
 }
 
-const { label, lead, level: Heading = 'h2', align = 'start', id, class: className } = Astro.props;
+const { label, lead, level: Heading = 'h2', align = 'start', id, class: className, ...rest } = Astro.props;
 ---
 
-<div class:list={['heading', `heading--${align}`, className]}>
+<div class:list={['heading', `heading--${align}`, className]} {...rest}>
 	{label && <Badge variant="section">{label}</Badge>}
 	<Heading id={id}><slot /></Heading>
 	{lead && <p class="lead">{lead}</p>}

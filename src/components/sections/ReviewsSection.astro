@@ -17,7 +17,7 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 ---
 
 <section class="section reviews" aria-labelledby="reviews-title">
-	<div class="container reviews__head">
+	<div class="container reviews__head" data-reveal>
 		<h2 id="reviews-title">Owners who stopped missing calls</h2>
 		<div class="reviews__ctrl">
 			<IconButton icon="arrow-left" label="Previous reviews" disabled data-reviews-prev />
@@ -26,13 +26,13 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 	</div>
 
 	<div class="ribbon" tabindex="0" role="region" aria-label="Reviews" data-reviews>
-		<Card as="article" variant="dark" lift class="rv rv--photo">
+		<Card as="article" variant="dark" lift data-reveal class="rv rv--photo">
 			<Image src={patel} alt="Portrait of Dr. Sara Patel" widths={[400, 800]} sizes="(min-width: 768px) 25vw, 84vw" class="rv__cover" style="object-position: 50% 20%" />
 			<div class="rv__top"><Badge variant="glass">Dental clinic</Badge></div>
 			<div class="who"><span><b>Dr. Sara Patel</b><small>Owner, Harbor Dental</small></span></div>
 		</Card>
 
-		<Card as="article" lift class="rv rv--wide">
+		<Card as="article" lift data-reveal class="rv rv--wide">
 			<div><div class="metric num">0</div><p class="small">missed calls in March</p></div>
 			<div>
 				<blockquote>“We used to lose Monday mornings to voicemail. Now I open the app and the week is already booked.”</blockquote>
@@ -40,18 +40,18 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 			</div>
 		</Card>
 
-		<Card as="article" lift class="rv">
+		<Card as="article" lift data-reveal class="rv">
 			<blockquote>“Clients text at 11 pm. Nora answers, I sleep.”</blockquote>
 			<div class="who"><Avatar initials="JM" tone="3" /><span><b>Jess Moreno</b><small>Founder, Juniper Spa</small></span></div>
 		</Card>
 
-		<Card as="article" variant="dark" lift class="rv rv--photo">
+		<Card as="article" variant="dark" lift data-reveal class="rv rv--photo">
 			<Image src={kowalski} alt="Portrait of Mike Kowalski" widths={[400, 644]} sizes="(min-width: 768px) 25vw, 84vw" class="rv__cover" style="object-position: 40% 25%" />
 			<div class="rv__top"><Badge variant="glass">Plumbing</Badge></div>
 			<div class="who"><span><b>Mike Kowalski</b><small>Northside Plumbing</small></span></div>
 		</Card>
 
-		<Card as="article" variant="dark" lift class="rv rv--dark">
+		<Card as="article" variant="dark" lift data-reveal class="rv rv--dark">
 			<div><div class="metric num">+18</div><p>jobs a month from missed calls</p></div>
 			<div>
 				<blockquote class="quote-sm">“I’m under a sink half the day. Nora quotes, books and texts the address.”</blockquote>
@@ -59,7 +59,7 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 			</div>
 		</Card>
 
-		<Card as="article" lift class="rv">
+		<Card as="article" lift data-reveal class="rv">
 			<blockquote>“Setup took one coffee. The front desk finally gets a lunch break.”</blockquote>
 			<div class="who"><Avatar initials="HC" tone="4" /><span><b>Hannah Cole</b><small>Oakline Vets</small></span></div>
 		</Card>
@@ -67,6 +67,20 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 </section>
 
 <script>
+	import { onMotion, ScrollTrigger, countUp } from '../../scripts/motion';
+
+	/* L1 · числа у відгуках рахуються від нуля, коли з'являються на екрані */
+	onMotion(() => {
+		document.querySelectorAll<HTMLElement>('.rv .metric').forEach((el) => {
+			const raw = el.textContent?.trim() ?? '';
+			const pre = raw.startsWith('+') ? '+' : '';
+			const to = Number(raw.replace(/\D/g, ''));
+			if (!to) return;
+			el.textContent = pre + '0';
+			ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => countUp(el, to, { pre }) });
+		});
+	});
+
 	// Стрілки гортають стрічку на одну картку; на краях відповідна стрілка вимикається
 	const ribbon = document.querySelector<HTMLElement>('[data-reviews]');
 	const prev = document.querySelector<HTMLButtonElement>('[data-reviews-prev]');

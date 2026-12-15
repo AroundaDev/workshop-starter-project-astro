@@ -25,12 +25,12 @@ const steps = [
 
 <section class="section how" id="how">
 	<div class="container how__grid">
-		<SectionHeading label="How it works" class="how__head">
+		<SectionHeading label="How it works" class="how__head" data-reveal>
 			Live before your coffee <em class="key">gets cold</em>
 		</SectionHeading>
 
 		<!-- Фото зі скляними картками (видно одну — для активного кроку) -->
-		<div class="how__visual" data-how-visual>
+		<div class="how__visual" data-how-visual data-reveal>
 			<Image src={photo} alt="Massage therapist with a client while a phone rings on the shelf" widths={[640, 1024]} sizes="(min-width: 1024px) 40vw, 100vw" class="how__cover" />
 			<Badge variant="glass" mono class="how__n"><span data-how-n>Step 1 of 4</span></Badge>
 

@@ -35,12 +35,12 @@ const notes: { icon: IconName; text: string }[] = [
 
 <section class="section pricing" id="pricing">
 	<div class="container">
-		<div class="pricing__split">
+		<div class="pricing__split" data-reveal>
 			<h2>Simple plans. Start free for 14&nbsp;days.</h2>
 			<p class="lead">No card to start, no contract. Pick a plan when your trial ends, or walk away.</p>
 		</div>
 
-		<div class="pricing__billing">
+		<div class="pricing__billing" data-reveal>
 			<TabList label="Billing period" mode="toggle">
 				<Tab mode="toggle" selected data-period="m">Monthly</Tab>
 				<Tab mode="toggle" data-period="y">Yearly <Badge variant="ink" mono class="pricing__save">−20%</Badge></Tab>
@@ -50,7 +50,7 @@ const notes: { icon: IconName; text: string }[] = [
 		<div class="plans">
 			{
 				plans.map((plan) => (
-					<Card as="article" variant={plan.featured ? 'blush' : 'surface'} lift class:list={['plan', { 'plan--featured': plan.featured }]}>
+					<Card as="article" variant={plan.featured ? 'blush' : 'surface'} lift data-reveal class:list={['plan', { 'plan--featured': plan.featured }]}>
 						{plan.featured && <FlowerBackground image={flower} blur="md" position="30% 72%" wash />}
 						<div class="plan__top">
 							<h3>{plan.name}</h3>
@@ -81,7 +81,7 @@ const notes: { icon: IconName; text: string }[] = [
 			}
 		</div>
 
-		<div class="plans-note">
+		<div class="plans-note" data-reveal>
 			{
 				notes.map((n) => (
 					<span>
