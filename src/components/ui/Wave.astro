@@ -1,0 +1,65 @@
+---
+/*
+ * Wave — «звукова хвиля» з вертикальних смужок. Означає «хтось говорить».
+ * Без анімацій смужки стоять у спокої; коли анімації увімкнені — «дихають» по черзі (L2).
+ *
+ * size: sm — маленька (у шапці розмови), lg — велика (у картці дзвінка в hero).
+ *
+ * Використання:
+ *   <Wave />
+ *   <Wave size="lg" bars={7} />
+ */
+interface Props {
+	size?: 'sm' | 'lg';
+	bars?: number;
+	class?: string;
+}
+
+const { size = 'sm', bars = 5, class: className } = Astro.props;
+---
+
+<span class:list={['wave', `wave--${size}`, className]} aria-hidden="true">
+	{Array.from({ length: bars }, (_, i) => <i style={`--n:${i}`} />)}
+</span>
+
+<style>
+	.wave {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--size-wave-bar);
+		height: var(--size-wave);
+	}
+
+	.wave i {
+		width: var(--size-wave-bar);
+		height: 100%;
+		border-radius: var(--radius-xs);
+		background: currentColor;
+		transform: scaleY(0.3);
+	}
+
+	.wave--lg {
+		gap: var(--size-wave-bar-lg);
+		height: var(--size-wave-lg);
+	}
+
+	.wave--lg i {
+		width: var(--size-wave-bar-lg);
+	}
+
+	/* L2 · смужки по черзі піднімаються й опускаються */
+	:global(.anim-on) .wave i {
+		animation: wave var(--duration-wave) ease-in-out infinite;
+		animation-delay: calc(var(--n) * var(--delay-wave));
+	}
+
+	@keyframes wave {
+		0%,
+		100% {
+			transform: scaleY(0.3);
+		}
+		50% {
+			transform: scaleY(1);
+		}
+	}
+</style>

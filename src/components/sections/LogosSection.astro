@@ -5,7 +5,8 @@
  *
  * Десктоп і планшет: 6 клітинок в ряд.
  * Мобайл: 2 колонки, підпис над смугою.
- * Безкінечна «бігуча» стрічка буде додана на етапі анімацій.
+ * З анімаціями (L2): безкінечна «бігуча» стрічка, що плавно зупиняється під курсором.
+ * Для цього ряд повторено двічі (другий прихований від читачів екрана і без анімацій).
  */
 type Style = 'serif' | 'wide' | 'plain' | 'mono';
 const logos: { name: string; style: Style }[] = [
@@ -24,11 +25,34 @@ const logos: { name: string; style: Style }[] = [
 			<span class="label">Answering for</span>
 			<span class="small">Independent clinics, salons, studios and home-service teams</span>
 		</div>
-		<ul class="logos" data-reveal>
-			{logos.map((logo) => <li class={`logo-${logo.style}`}>{logo.name}</li>)}
-		</ul>
+		<div class="marquee" data-marquee data-reveal>
+			<ul class="logos" data-marquee-track>
+				{logos.map((logo) => <li class={`logo-${logo.style}`}>{logo.name}</li>)}
+				{logos.map((logo) => <li class={`logo-${logo.style}`} aria-hidden="true">{logo.name}</li>)}
+			</ul>
+		</div>
 	</div>
 </section>
+
+<script>
+	import { onMotion, gsap, ScrollTrigger, M } from '../../scripts/motion';
+
+	const LOOP = 36; // секунд на одне коло стрічки
+
+	/* L2 · безкінечна стрічка логотипів; під курсором плавно сповільнюється до зупинки */
+	onMotion(() => {
+		const marquee = document.querySelector<HTMLElement>('[data-marquee]');
+		const track = marquee?.querySelector('[data-marquee-track]');
+		if (!marquee || !track) return;
+		const tween = gsap.to(track, { xPercent: -50, duration: LOOP, ease: 'none', repeat: -1 });
+		// поза екраном стрічка стоїть
+		ScrollTrigger.create({ trigger: marquee, start: 'top bottom', end: 'bottom top', onToggle: (self) => (self.isActive ? tween.play() : tween.pause()) });
+		if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+			marquee.addEventListener('mouseenter', () => gsap.to(tween, { timeScale: 0, duration: M.exit, ease: M.out }));
+			marquee.addEventListener('mouseleave', () => gsap.to(tween, { timeScale: 1, duration: M.exit, ease: M.out }));
+		}
+	});
+</script>
 
 <style>
 	.logos-cap {
@@ -79,6 +103,35 @@ const logos: { name: string; style: Style }[] = [
 		.logos li {
 			height: var(--size-logo-cell);
 		}
+	}
+
+	/* другий (повторний) ряд потрібен лише для стрічки */
+	.logos li[aria-hidden] {
+		display: none;
+	}
+
+	/* L2 · стрічка: один ряд, краї плавно зникають */
+	:global(.anim-on) .marquee {
+		overflow: hidden;
+		border: var(--border-width) solid var(--color-line);
+		border-radius: var(--radius-md);
+		-webkit-mask-image: linear-gradient(90deg, transparent, var(--color-text) 8%, var(--color-text) 92%, transparent);
+		mask-image: linear-gradient(90deg, transparent, var(--color-text) 8%, var(--color-text) 92%, transparent);
+	}
+
+	:global(.anim-on) .logos {
+		display: flex;
+		width: max-content;
+		border: 0;
+		border-radius: 0;
+	}
+
+	:global(.anim-on) .logos li {
+		flex: 0 0 var(--size-marquee-item);
+	}
+
+	:global(.anim-on) .logos li[aria-hidden] {
+		display: grid;
 	}
 
 	.logos .logo-serif {

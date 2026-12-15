@@ -95,18 +95,70 @@ const notes: { icon: IconName; text: string }[] = [
 </section>
 
 <script>
+	import { onMotion, motionOn, gsap, M } from '../../scripts/motion';
+
 	// Monthly / Yearly: міняємо ціни й підпис під ними
 	const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-period]')];
 	const prices = [...document.querySelectorAll<HTMLElement>('.price b[data-m]')];
 	const pers = [...document.querySelectorAll<HTMLElement>('[data-per]')];
+	const perText = (period: 'm' | 'y') => (period === 'y' ? '/ month, billed yearly' : '/ month');
+	let current: 'm' | 'y' = 'm';
 
+	// без анімацій: текст змінюється одразу
 	const setPeriod = (period: 'm' | 'y') => {
-		buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.period === period)));
 		prices.forEach((p) => (p.textContent = `$${p.dataset[period]}`));
-		pers.forEach((s) => (s.textContent = period === 'y' ? '/ month, billed yearly' : '/ month'));
+		pers.forEach((s) => (s.textContent = perText(period)));
 	};
 
-	buttons.forEach((b) => b.addEventListener('click', () => setPeriod(b.dataset.period === 'y' ? 'y' : 'm')));
+	/* L2 · цифри «прокручуються» до нової ціни, підпис м'яко змінюється */
+	const ROLL = { digit: M.enter, out: M.flick, in: M.quick, shift: 6 };
+	const digitsOf = (el: HTMLElement, period: 'm' | 'y') => String(el.dataset[period]);
+	const rollTo = (period: 'm' | 'y') => {
+		prices.forEach((p) => {
+			const value = digitsOf(p, period);
+			p.setAttribute('aria-label', '$' + value);
+			p.querySelectorAll('.dg__s').forEach((col, k) =>
+				gsap.to(col, { y: `-${value[k]}em`, duration: ROLL.digit, ease: M.move, delay: k * M.digits, overwrite: 'auto' }),
+			);
+		});
+		pers.forEach((s) =>
+			gsap.to(s, {
+				autoAlpha: 0,
+				y: -ROLL.shift,
+				duration: ROLL.out,
+				ease: M.out,
+				overwrite: 'auto',
+				onComplete: () => {
+					s.textContent = perText(period);
+					gsap.fromTo(s, { autoAlpha: 0, y: ROLL.shift }, { autoAlpha: 1, y: 0, duration: ROLL.in, ease: M.out });
+				},
+			}),
+		);
+	};
+
+	let rolling = false;
+	onMotion(() => {
+		// перебудовуємо ціни в колонки цифр, лише якщо в обох цінах однакова кількість цифр
+		rolling = prices.every((p) => digitsOf(p, 'm').length === digitsOf(p, 'y').length);
+		if (!rolling) return;
+		const column = '<span class="dg__s">' + [...Array(10).keys()].map((n) => `<span>${n}</span>`).join('') + '</span>';
+		prices.forEach((p) => {
+			const value = digitsOf(p, current);
+			p.setAttribute('aria-label', '$' + value);
+			p.innerHTML = '$' + [...value].map(() => `<span class="dg" aria-hidden="true">${column}</span>`).join('');
+			p.querySelectorAll<HTMLElement>('.dg__s').forEach((col, k) => gsap.set(col, { y: `-${value[k]}em` }));
+		});
+	});
+
+	buttons.forEach((b) =>
+		b.addEventListener('click', () => {
+			const period = b.dataset.period === 'y' ? 'y' : 'm';
+			if (period === current) return;
+			current = period;
+			buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.period === period)));
+			motionOn() && rolling ? rollTo(period) : setPeriod(period);
+		}),
+	);
 </script>
 
 <style>
@@ -205,6 +257,25 @@ const notes: { icon: IconName; text: string }[] = [
 	.price span {
 		font-size: var(--font-size-small);
 		color: var(--color-text-muted);
+	}
+
+	/* L2 · колонки цифр для «прокрутки» ціни (створює скрипт) */
+	.price :global(.dg) {
+		display: inline-block;
+		height: 1em;
+		overflow: hidden;
+		line-height: var(--line-height-none);
+		vertical-align: top;
+	}
+
+	.price :global(.dg__s) {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.price :global(.dg__s span) {
+		height: 1em;
+		line-height: var(--line-height-none);
 	}
 
 	.plan__note {

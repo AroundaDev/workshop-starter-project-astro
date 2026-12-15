@@ -3,8 +3,11 @@
  * HeroSection — перший екран: мітка, заголовок, підзаголовок, дві кнопки
  * і «бенто» з чотирьох плиток (фото, статуси налаштування, потік контактів, картка дзвінка).
  *
- * Статичний етап: картка дзвінка показує фінальний стан (запис у календарі),
- * потік контактів стоїть на місці. Анімації додамо на останньому етапі.
+ * Без анімацій (або «менше руху»): картка дзвінка показує фінальний стан (запис у календарі),
+ * потік контактів стоїть на місці.
+ * З анімаціями (L2): вступ по черзі (мітка → заголовок рядками → текст → кнопки → плитки),
+ * потім статуси один за одним, потім «живий» дзвінок: дзвінок → хвиля → розшифровка → запис (16 с, по колу).
+ * Контакти пливуть, квітка «дихає». Коли hero поза екраном, усе це на паузі.
  *
  * Десктоп: плитки в сітці 12 колонок, 2 ряди.
  * Планшет: фото на всю ширину, статуси + контакти в ряд, картка дзвінка на всю ширину.
@@ -17,8 +20,10 @@ import Button from '../ui/Button.astro';
 import CalendarSlot from '../ui/CalendarSlot.astro';
 import FlowerBackground from '../ui/FlowerBackground.astro';
 import Icon from '../ui/Icon.astro';
+import LiveDot from '../ui/LiveDot.astro';
 import SectionHeading from '../ui/SectionHeading.astro';
 import StatusRow from '../ui/StatusRow.astro';
+import Wave from '../ui/Wave.astro';
 import heroPhoto from '../../assets/images/hero-desk.jpg';
 import flower from '../../assets/images/flower-hero.jpg';
 
@@ -35,7 +40,7 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 ];
 ---
 
-<section class="hero">
+<section class="hero" data-hero>
 	<div class="container">
 		<SectionHeading
 			level="h1"
@@ -43,18 +48,19 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 			label="AI receptionist for service businesses"
 			lead="Nora answers your business phone and texts 24/7, books straight into your calendar and hands over to you when a caller asks for a person. Keep your number."
 			class="hero__heading"
+			data-hero-in
 		>
 			Every call answered,<br />every client <em class="key">booked</em>
 		</SectionHeading>
 
-		<div class="hero__actions">
+		<div class="hero__actions" data-hero-in>
 			<Button href="#pricing" arrow>Start free trial</Button>
 			<Button href="#features" variant="quiet">Hear a call</Button>
 		</div>
 
 		<div class="bento">
 			<!-- Фото -->
-			<figure class="tile tile--photo">
+			<figure class="tile tile--photo" data-hero-in>
 				<Image
 					src={heroPhoto}
 					alt="Front-desk assistant working on a laptop"
@@ -69,23 +75,23 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 			</figure>
 
 			<!-- Статуси налаштування на «квітці» -->
-			<div class="tile tile--flower" aria-label="Setup progress">
+			<div class="tile tile--flower" aria-label="Setup progress" data-hero-in>
 				<FlowerBackground image={flower} position="60% 45%" />
-				<div class="statuses">
+				<div class="statuses" data-statuses>
 					<StatusRow icon="check" tag="Done">Account set up</StatusRow>
-					<StatusRow icon="check" tag="1,284">Contacts imported</StatusRow>
+					<StatusRow icon="check" tag="1,284" data-count="1284">Contacts imported</StatusRow>
 					<StatusRow icon="phone" tag="Live" live dark>(415) 555-0142</StatusRow>
 				</div>
 			</div>
 
 			<!-- Потік контактів -->
-			<div class="tile tile--contacts">
+			<div class="tile tile--contacts" data-hero-in>
 				<div class="contacts__head">
 					<span class="label">Importing</span>
-					<span class="label num">1,284</span>
+					<span class="label num" data-count="1284">1,284</span>
 				</div>
 				<div class="contacts__flow" aria-hidden="true">
-					<div class="contacts__track">
+					<div class="contacts__track" data-flow>
 						{
 							[...people, ...people].map((p) => (
 								<div class="person">
@@ -101,27 +107,42 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 				</div>
 			</div>
 
-			<!-- Картка дзвінка (фінальний стан: запис у календарі) -->
-			<div class="tile tile--dark">
-				<div class="call" role="group" aria-label="Nora answers a call and books it">
+			<!-- Картка дзвінка. Без анімацій видно фінальний стан (запис у календарі);
+			     з анімаціями кроки йдуть по черзі: дзвінок → хвиля → розшифровка → запис -->
+			<div class="tile tile--dark" data-hero-in>
+				<div class="call" role="group" aria-label="Nora answers a call and books it" data-lu>
 					<div class="call__card">
 						<div class="call__head">
 							<Icon name="phone" size="sm" />
-							<span class="label call__title">Incoming call · Maya R.</span>
-							<span class="label num">00:00</span>
+							<span class="label call__title" data-lu-title>Incoming call · Maya R.</span>
+							<span class="label num" data-lu-timer>00:00</span>
 						</div>
 						<div class="call__body">
-							<div class="call__slot">
-								<span class="label">2:30</span>
-								<span class="call__slot-box"><CalendarSlot title="Check-up" meta="45 min" /></span>
+							<div class="call__step call__step--row" data-lu-ring>
+								<span class="call__ring"><LiveDot /></span>
+								<span>Ringing… Nora picks up on the first ring</span>
 							</div>
-							<div class="call__slot">
-								<span class="label">3:30</span>
-								<span class="call__slot-box"><CalendarSlot title="Maya R. · Deep tissue" meta="New · by Nora" isNew /></span>
+							<div class="call__step call__step--row" data-lu-talk>
+								<Wave size="lg" bars={7} />
+								<span class="small">Nora is listening</span>
+							</div>
+							<div class="call__step" data-lu-transcript>
+								<div class="call__line"><span class="call__who">Caller</span><span data-lu-l1>Anything for a deep-tissue massage on Thursday?</span></div>
+								<div class="call__line call__line--nora"><span class="call__who">Nora</span><span data-lu-l2>Thursday 3:30 with Alex is free. Booking it now.</span></div>
+							</div>
+							<div class="call__step call__step--cal" data-lu-cal>
+								<div class="call__slot">
+									<span class="label">2:30</span>
+									<span class="call__slot-box"><CalendarSlot title="Check-up" meta="45 min" /></span>
+								</div>
+								<div class="call__slot">
+									<span class="label">3:30</span>
+									<span class="call__slot-box" data-lu-new><CalendarSlot title="Maya R. · Deep tissue" meta="New · by Nora" isNew /></span>
+								</div>
 							</div>
 						</div>
 					</div>
-					<div class="call__meta">
+					<div class="call__meta" data-lu-meta>
 						<span class="label call__done"><Icon name="check" />Booked by Nora · text sent</span>
 						<Badge variant="night">Booked</Badge>
 					</div>
@@ -130,6 +151,134 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 		</div>
 	</div>
 </section>
+
+<script>
+	import { onMotion, gsap, ScrollTrigger, SplitText, M, countUp } from '../../scripts/motion';
+
+	/* Хореографія hero (секунди від старту). Текст читається й клікається ~0,9 с, плитки на місці ~1,4 с,
+	   далі по одній історії за раз: статуси → «живий» дзвінок. */
+	const T = {
+		label: 0,
+		title: 0.15,
+		lead: 0.55,
+		buttons: 0.75,
+		tiles: 1.0,
+		story: 1.9, // статуси починаються
+		statusStep: 0.6, // між статусами (v3)
+		statusStart: 0.3,
+		tagStep: 0.45, // між мітками статусів
+		tagStart: 0.75,
+		counters: 1.1, // лічильники після появи статусів
+		call: 2.4, // «живий» дзвінок стартує останнім
+	};
+
+	/* «Живий» дзвінок, 16 с по колу: кожен стан тримається 2–4 с, текст з'являється по слову */
+	const LIVE = { ring: 0, ringOut: 2.4, talk: 2.8, talkOut: 5.0, transcript: 5.4, line1: 5.7, line2: 7.4, transcriptOut: 10.6, cal: 11.0, newSlot: 11.5, meta: 12.2, calOut: 15.2, loop: 16, timerStart: 2.7, timerRun: 10.5, callLength: 24, word: 0.5 };
+
+	onMotion(() => {
+		const hero = document.querySelector<HTMLElement>('[data-hero]');
+		if (!hero) return;
+		const q = <T extends Element = HTMLElement>(sel: string) => hero.querySelector<T>(sel)!;
+		const qa = (sel: string) => [...hero.querySelectorAll<HTMLElement>(sel)];
+
+		/* ---------- L2 · вступ ---------- */
+		const heading = q('.hero__heading');
+		const label = heading.firstElementChild!;
+		const h1 = q('h1');
+		const lead = q('.hero__heading .lead');
+		const buttons = qa('.hero__actions > *');
+		const tiles = qa('.tile');
+		const statuses = qa('[data-statuses] .status');
+		const tags = qa('[data-statuses] .status__tag');
+
+		const title = SplitText.create(h1, { type: 'lines', mask: 'lines', linesClass: 'split-line' });
+		gsap.set([label, lead, ...buttons], { autoAlpha: 0, y: M.riseSm });
+		gsap.set(tiles, { autoAlpha: 0, y: M.rise + 4, transition: 'none' });
+		gsap.set(statuses, { autoAlpha: 0, y: 8 });
+		gsap.set(tags, { autoAlpha: 0 });
+
+		const intro = gsap.timeline({ delay: 0.1 });
+		intro
+			.to(label, { autoAlpha: 1, y: 0, duration: M.enter }, T.label) /* L2 · мітка */
+			.from(title.lines, { yPercent: 105, duration: M.long, stagger: M.stagger, ease: M.out, onComplete: () => title.revert() }, T.title) /* L2 · заголовок рядками */
+			.to(lead, { autoAlpha: 1, y: 0, duration: 1.0 }, T.lead)
+			.to(buttons, { autoAlpha: 1, y: 0, duration: M.enter, stagger: 0.1 }, T.buttons) /* L2 · кнопки */
+			.to(tiles, { autoAlpha: 1, y: 0, duration: M.long, stagger: M.stagger, clearProps: 'transform,opacity,visibility,transition' }, T.tiles) /* L2 · плитки */
+			.add(() => {
+				/* L2 · статуси один за одним, потім їхні мітки */
+				statuses.forEach((st, i) => gsap.to(st, { autoAlpha: 1, y: 0, duration: M.enter, delay: T.statusStart + i * T.statusStep }));
+				tags.forEach((tg, i) => gsap.to(tg, { autoAlpha: 1, duration: M.quick, delay: T.tagStart + i * T.tagStep }));
+				/* L1 · лічильники «1,284» */
+				qa('[data-count]').forEach((el) => {
+					const target = el.matches('.status') ? el.querySelector('.status__tag')! : el;
+					gsap.delayedCall(T.counters, () => countUp(target, Number(el.dataset.count), { dur: M.countLong }));
+				});
+				gsap.delayedCall(T.call, () => {
+					callDue = true;
+					if (onScreen) live.play();
+				});
+			}, T.story);
+
+		/* ---------- L2 · «живий» дзвінок: дзвінок → хвиля → розшифровка → запис у календарі ---------- */
+		const luTitle = q('[data-lu-title]');
+		const luTimer = q('[data-lu-timer]');
+		const ring = q('[data-lu-ring]');
+		const talk = q('[data-lu-talk]');
+		const tr = q('[data-lu-transcript]');
+		const cal = q('[data-lu-cal]');
+		const meta = q('[data-lu-meta]');
+		const slotNew = q('[data-lu-new]');
+		const l1 = SplitText.create(q('[data-lu-l1]'), { type: 'words' });
+		const l2 = SplitText.create(q('[data-lu-l2]'), { type: 'words' });
+		const tick = { s: 0 };
+		const IN = { autoAlpha: 1, y: 0, duration: M.enter, ease: M.ease };
+		const OUT = { autoAlpha: 0, y: -6, duration: M.exit, ease: M.soft };
+		const setTitle = (t: string) => () => (luTitle.textContent = t);
+
+		const live = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: M.out } });
+		live
+			.set([ring, talk, tr, cal, meta], { autoAlpha: 0, y: 8 }, 0)
+			.set([...l1.words, ...l2.words], { autoAlpha: 0, y: 4 }, 0)
+			.set(slotNew, { autoAlpha: 0, x: 16 }, 0)
+			.call(() => {
+				luTitle.textContent = 'Incoming call · Maya R.';
+				luTimer.textContent = '00:00';
+			}, undefined, 0)
+			.to(ring, IN, LIVE.ring) // дзвонить
+			.fromTo(q('.call__ring'), { scale: 0.94 }, { scale: 1, duration: M.enter, repeat: 1, yoyo: true, ease: M.breathe }, 0.2)
+			.to(ring, OUT, LIVE.ringOut)
+			.call(setTitle('On call · Maya R.'), undefined, LIVE.timerStart)
+			.to(talk, IN, LIVE.talk) // хвиля голосу
+			.fromTo(tick, { s: 0 }, {
+				s: LIVE.callLength,
+				duration: LIVE.timerRun,
+				ease: 'none',
+				onUpdate: () => (luTimer.textContent = '00:' + String(Math.floor(tick.s)).padStart(2, '0')),
+			}, LIVE.timerStart)
+			.to(talk, OUT, LIVE.talkOut)
+			.to(tr, IN, LIVE.transcript) // розшифровка, по слову
+			.to(l1.words, { autoAlpha: 1, y: 0, duration: LIVE.word, stagger: M.words, ease: M.ease }, LIVE.line1)
+			.to(l2.words, { autoAlpha: 1, y: 0, duration: LIVE.word, stagger: M.words, ease: M.ease }, LIVE.line2)
+			.to(tr, OUT, LIVE.transcriptOut)
+			.call(setTitle('Calendar · Thu, Mar 14'), undefined, LIVE.cal)
+			.to(cal, IN, LIVE.cal) // запис у календарі
+			.to(slotNew, { autoAlpha: 1, x: 0, duration: 1.0, ease: M.out }, LIVE.newSlot)
+			.to(meta, IN, LIVE.meta)
+			.to([cal, meta], { autoAlpha: 0, duration: 0.7, ease: M.soft }, LIVE.calOut)
+			.to({}, { duration: 0.01 }, LIVE.loop - 0.01);
+
+		/* поза екраном — пауза: і дзвінок, і CSS-«петлі» (контакти, квітка, хвиля) */
+		let onScreen = true;
+		let callDue = false;
+		const toggle = (on: boolean) => {
+			onScreen = on;
+			hero.classList.toggle('is-paused', !on);
+			if (!on) live.pause();
+			else if (callDue) live.play();
+		};
+		ScrollTrigger.create({ trigger: hero, start: 'top bottom', end: 'bottom top', onToggle: (self) => toggle(self.isActive) });
+	});
+</script>
 
 <style>
 	/* ---------- Текст і кнопки (mobile-first) ---------- */
@@ -373,6 +522,23 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 		white-space: nowrap;
 	}
 
+	/* L2 · контакти повільно пливуть угору (список подвоєний, тож коло непомітне) */
+	:global(.anim-on) .contacts__track {
+		animation: flow var(--duration-flow) linear infinite;
+	}
+
+	@keyframes flow {
+		to {
+			transform: translateY(-50%);
+		}
+	}
+
+	/* L2 · коли hero поза екраном, фонові «петлі» стоять на паузі */
+	.hero.is-paused :global(*),
+	.hero.is-paused :global(*::after) {
+		animation-play-state: paused;
+	}
+
 	/* ---------- Картка дзвінка ---------- */
 	.tile--dark {
 		display: grid;
@@ -414,13 +580,71 @@ const people: { initials: string; name: string; note: string; tone: Tone }[] = [
 		flex: 1;
 	}
 
+	/* кроки дзвінка лежать один на одному; без анімацій видно лише запис у календарі */
 	.call__body {
+		position: relative;
+		height: var(--size-live-ui-body);
+		margin-top: var(--space-3);
+	}
+
+	.call__step {
+		position: absolute;
+		inset: 0;
 		display: flex;
 		flex-direction: column;
 		justify-content: center;
 		gap: var(--space-2);
-		height: var(--size-live-ui-body);
-		margin-top: var(--space-3);
+		visibility: hidden;
+	}
+
+	.call__step--cal {
+		visibility: visible;
+	}
+
+	.call__step--row {
+		flex-direction: row;
+		align-items: center;
+		justify-content: flex-start;
+		gap: var(--space-3);
+		font-size: var(--font-size-small);
+	}
+
+	.call__ring {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: var(--size-control-sm);
+		height: var(--size-control-sm);
+		border-radius: 50%;
+		background: var(--color-surface);
+	}
+
+	.call__ring :global(.live) {
+		width: var(--size-dot-lg);
+		height: var(--size-dot-lg);
+	}
+
+	.call__line {
+		display: grid;
+		grid-template-columns: var(--size-speaker-sm) 1fr;
+		gap: var(--space-3);
+		padding: calc(var(--space-1) / 2) 0;
+		font-size: var(--font-size-small);
+		line-height: var(--line-height-lead);
+	}
+
+	.call__who {
+		font-family: var(--font-mono);
+		font-size: var(--font-size-micro);
+		font-weight: var(--font-weight-medium);
+		line-height: var(--line-height-speaker);
+		letter-spacing: var(--letter-spacing-label);
+		text-transform: uppercase;
+		color: var(--color-text-muted);
+	}
+
+	.call__line--nora .call__who {
+		color: var(--color-text);
 	}
 
 	.call__slot {

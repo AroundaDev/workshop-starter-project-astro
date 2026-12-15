@@ -5,7 +5,8 @@
  *
  * Десктоп і планшет: картки від 300px, широка картка — на дві колонки; стрілки праворуч від заголовка.
  * Мобайл: картка займає 84% ширини, гортається пальцем; стрілки під заголовком.
- * «Стопка» карток, що накладаються при скролі, — на етапі анімацій.
+ * З анімаціями (L2): «стопка» — картки закріплюються одна над одною при скролі, попередня
+ * трохи зменшується й темнішає; фото відкриваються «шторкою». Фото і відгук тієї ж людини — одна картка.
  */
 import { Image } from 'astro:assets';
 import Avatar from '../ui/Avatar.astro';
@@ -26,13 +27,13 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 	</div>
 
 	<div class="ribbon" tabindex="0" role="region" aria-label="Reviews" data-reviews>
-		<Card as="article" variant="dark" lift data-reveal class="rv rv--photo">
+		<Card as="article" variant="dark" lift class="rv rv--photo">
 			<Image src={patel} alt="Portrait of Dr. Sara Patel" widths={[400, 800]} sizes="(min-width: 768px) 25vw, 84vw" class="rv__cover" style="object-position: 50% 20%" />
 			<div class="rv__top"><Badge variant="glass">Dental clinic</Badge></div>
 			<div class="who"><span><b>Dr. Sara Patel</b><small>Owner, Harbor Dental</small></span></div>
 		</Card>
 
-		<Card as="article" lift data-reveal class="rv rv--wide">
+		<Card as="article" lift class="rv rv--wide">
 			<div><div class="metric num">0</div><p class="small">missed calls in March</p></div>
 			<div>
 				<blockquote>“We used to lose Monday mornings to voicemail. Now I open the app and the week is already booked.”</blockquote>
@@ -40,18 +41,18 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 			</div>
 		</Card>
 
-		<Card as="article" lift data-reveal class="rv">
+		<Card as="article" lift class="rv">
 			<blockquote>“Clients text at 11 pm. Nora answers, I sleep.”</blockquote>
 			<div class="who"><Avatar initials="JM" tone="3" /><span><b>Jess Moreno</b><small>Founder, Juniper Spa</small></span></div>
 		</Card>
 
-		<Card as="article" variant="dark" lift data-reveal class="rv rv--photo">
+		<Card as="article" variant="dark" lift class="rv rv--photo">
 			<Image src={kowalski} alt="Portrait of Mike Kowalski" widths={[400, 644]} sizes="(min-width: 768px) 25vw, 84vw" class="rv__cover" style="object-position: 40% 25%" />
 			<div class="rv__top"><Badge variant="glass">Plumbing</Badge></div>
 			<div class="who"><span><b>Mike Kowalski</b><small>Northside Plumbing</small></span></div>
 		</Card>
 
-		<Card as="article" variant="dark" lift data-reveal class="rv rv--dark">
+		<Card as="article" variant="dark" lift class="rv rv--dark">
 			<div><div class="metric num">+18</div><p>jobs a month from missed calls</p></div>
 			<div>
 				<blockquote class="quote-sm">“I’m under a sink half the day. Nora quotes, books and texts the address.”</blockquote>
@@ -59,7 +60,7 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 			</div>
 		</Card>
 
-		<Card as="article" lift data-reveal class="rv">
+		<Card as="article" lift class="rv">
 			<blockquote>“Setup took one coffee. The front desk finally gets a lunch break.”</blockquote>
 			<div class="who"><Avatar initials="HC" tone="4" /><span><b>Hannah Cole</b><small>Oakline Vets</small></span></div>
 		</Card>
@@ -67,10 +68,69 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 </section>
 
 <script>
-	import { onMotion, ScrollTrigger, countUp } from '../../scripts/motion';
+	import { onMotion, gsap, ScrollTrigger, countUp, M } from '../../scripts/motion';
+
+	const STACK = { shrink: 0.965, shade: 0.1 }; // попередня картка: розмір і затемнення
+	const MASK = { open: 1.3, zoom: 1.6, text: M.enter, textAt: 0.7 };
+
+	/* L2 · «стопка»: фото й відгук тієї ж людини стають однією карткою, решта відгуків — парою */
+	const stackReviews = () => {
+		const ribbon = document.querySelector<HTMLElement>('[data-reviews]');
+		if (!ribbon) return;
+		const cards = [...ribbon.children] as HTMLElement[];
+		const groups: HTMLElement[][] = [];
+		const rest: HTMLElement[] = [];
+		for (let i = 0; i < cards.length; i++) {
+			if (cards[i].matches('.rv--photo') && cards[i + 1]) {
+				groups.push([cards[i], cards[i + 1]]);
+				i++;
+			} else rest.push(cards[i]);
+		}
+		if (rest.length) groups.push(rest);
+		ribbon.classList.add('is-stack');
+		ribbon.removeAttribute('tabindex');
+		const items = groups.map((g, k) => {
+			const item = document.createElement('div');
+			item.className = 'stack__item' + (g.every((c) => !c.matches('.rv--photo')) ? ' stack__item--pair' : '') + (g.some((c) => c.matches('.rv--dark')) ? ' stack__item--dark' : '');
+			item.style.setProperty('--k', String(k));
+			g.forEach((c) => {
+				item.append(c);
+			});
+			const shade = document.createElement('i');
+			shade.className = 'stack__shade';
+			item.append(shade);
+			ribbon.append(item);
+			return item;
+		});
+		// кожна наступна картка насувається на попередню: та трохи зменшується й темнішає
+		items.forEach((item, k) => {
+			const next = items[k + 1];
+			if (!next) return;
+			gsap.timeline({
+				scrollTrigger: { trigger: next, start: 'top bottom', end: () => `top ${parseFloat(getComputedStyle(next).top)}px`, scrub: true },
+			})
+				.to(item, { scale: STACK.shrink, ease: 'none' }, 0)
+				.to(item.querySelector('.stack__shade'), { opacity: STACK.shade, ease: 'none' }, 0);
+		});
+		// стопка з'являється так само, як інші блоки
+		gsap.from(items, { autoAlpha: 0, y: M.rise, duration: M.reveal, stagger: M.stagger, scrollTrigger: { trigger: ribbon, start: M.start, once: true } });
+	};
+
+	/* L2 · фото відкриваються «шторкою» згори вниз, фото ледь віддаляється, підписи з'являються */
+	const maskPhotos = () => {
+		document.querySelectorAll<HTMLElement>('.rv--photo').forEach((card) => {
+			gsap
+				.timeline({ scrollTrigger: { trigger: card, start: 'top 85%', once: true } })
+				.fromTo(card, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: MASK.open, ease: M.move })
+				.fromTo(card.querySelector('.rv__cover'), { scale: 1.08 }, { scale: 1, duration: MASK.zoom, ease: M.ease }, 0)
+				.fromTo(card.querySelectorAll('.rv__top, .who'), { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: MASK.text, stagger: 0.1 }, MASK.textAt);
+		});
+	};
 
 	/* L1 · числа у відгуках рахуються від нуля, коли з'являються на екрані */
 	onMotion(() => {
+		stackReviews();
+		maskPhotos();
 		document.querySelectorAll<HTMLElement>('.rv .metric').forEach((el) => {
 			const raw = el.textContent?.trim() ?? '';
 			const pre = raw.startsWith('+') ? '+' : '';
@@ -270,5 +330,87 @@ import kowalski from '../../assets/images/review-kowalski.jpg';
 	.ribbon :global(.rv--dark) .who small,
 	.ribbon :global(.rv--dark) p {
 		color: var(--color-dark-text-muted);
+	}
+	/* ================= L2 · «стопка» відгуків ================= */
+	:global(.anim-on) .reviews__ctrl {
+		display: none;
+	}
+
+	.ribbon:global(.is-stack) {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-5);
+		width: min(100% - 2 * var(--gutter-x), var(--container-max-width));
+		margin-inline: auto;
+		padding: 0 0 var(--space-9);
+		overflow: visible;
+		scroll-snap-type: none;
+	}
+
+	.ribbon :global(.stack__item) {
+		position: sticky;
+		top: calc(var(--size-header) + var(--space-1) + var(--k, 0) * var(--space-3));
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		overflow: hidden;
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		transform-origin: 50% 0;
+	}
+
+	.ribbon :global(.stack__item--dark) {
+		background: var(--color-dark-bg);
+	}
+
+	.ribbon :global(.stack__item > .rv) {
+		grid-column: 1 / -1;
+		min-height: var(--size-review-min);
+		border-radius: 0;
+		background: transparent;
+		transform: none !important;
+	}
+
+	.ribbon :global(.stack__item > .rv--photo) {
+		min-height: var(--size-review-photo-sm);
+		background: var(--color-dark-bg);
+	}
+
+	.ribbon :global(.stack__item--pair > .rv + .rv) {
+		box-shadow: inset 0 var(--border-width) 0 var(--color-line);
+	}
+
+	.ribbon :global(.stack__shade) {
+		position: absolute;
+		inset: 0;
+		z-index: 3;
+		border-radius: var(--radius-md);
+		background: var(--color-dark-bg);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	@media (min-width: 768px) {
+		.ribbon :global(.stack__item) {
+			top: calc(var(--size-header) + var(--space-5) + var(--k, 0) * var(--space-4) * 1.25);
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+		}
+
+		.ribbon :global(.stack__item > .rv) {
+			grid-column: span 8;
+			min-height: var(--size-card-min);
+		}
+
+		.ribbon :global(.stack__item > .rv--photo) {
+			grid-column: span 4;
+			min-height: var(--size-card-min);
+		}
+
+		.ribbon :global(.stack__item--pair > .rv:not(.rv--photo)) {
+			grid-column: span 6;
+		}
+
+		.ribbon :global(.stack__item--pair > .rv + .rv) {
+			box-shadow: inset var(--border-width) 0 0 var(--color-line);
+		}
 	}
 </style>

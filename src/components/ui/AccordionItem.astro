@@ -3,6 +3,7 @@
  * AccordionItem — питання, що розкривається відповіддю (FAQ).
  * Працює без скриптів: відкриття/закриття робить сам браузер.
  * Плюс праворуч стає мінусом, коли питання відкрите.
+ * З анімаціями (L2): відповідь плавно розкривається за висотою; закривається швидше, ніж відкривається.
  *
  * Використання:
  *   <AccordionItem question="Can I keep my current number?" open>
@@ -18,7 +19,7 @@ interface Props {
 const { question, open = false, class: className } = Astro.props;
 ---
 
-<details class:list={['acc', className]} open={open}>
+<details class:list={['acc', className]} open={open} data-acc>
 	<summary class="acc__q">
 		{question}
 		<span class="acc__pm" aria-hidden="true"></span>
@@ -27,6 +28,47 @@ const { question, open = false, class: className } = Astro.props;
 		<p><slot /></p>
 	</div>
 </details>
+
+<script>
+	import { onMotion, gsap, M } from '../../scripts/motion';
+
+	const OPEN = 0.75; // секунд на відкриття
+	const CLOSE = 0.5; // закриття швидше
+
+	/* L2 · плавна висота; повторний клік підхоплює рух з того місця, де він є */
+	onMotion(() => {
+		document.querySelectorAll<HTMLDetailsElement>('[data-acc]').forEach((d) => {
+			const summary = d.querySelector('summary');
+			const answer = d.querySelector<HTMLElement>('.acc__a');
+			const text = answer?.querySelector('p');
+			if (!summary || !answer || !text) return;
+			summary.addEventListener('click', (e) => {
+				e.preventDefault();
+				gsap.killTweensOf([answer, text]);
+				const closing = d.classList.contains('is-closing');
+				if (d.open && !closing) {
+					d.classList.add('is-closing');
+					gsap.fromTo(answer, { height: answer.offsetHeight }, {
+						height: 0,
+						duration: CLOSE,
+						ease: M.soft,
+						onComplete: () => {
+							d.open = false;
+							d.classList.remove('is-closing');
+							gsap.set(answer, { clearProps: 'height' });
+						},
+					});
+				} else {
+					const from = d.open ? answer.offsetHeight : 0;
+					d.classList.remove('is-closing');
+					d.open = true;
+					gsap.fromTo(answer, { height: from }, { height: 'auto', duration: OPEN, ease: M.soft, onComplete: () => gsap.set(answer, { clearProps: 'height' }) });
+					if (!from) gsap.fromTo(text, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.7, delay: 0.15 });
+				}
+			});
+		});
+	});
+</script>
 
 <style>
 	.acc {
@@ -81,6 +123,11 @@ const { question, open = false, class: className } = Astro.props;
 
 	.acc[open] .acc__pm::after {
 		transform: rotate(90deg) scaleX(0);
+	}
+
+	/* поки відповідь закривається, мінус уже повертається в плюс */
+	.acc.is-closing .acc__pm::after {
+		transform: rotate(90deg);
 	}
 
 	.acc__a {

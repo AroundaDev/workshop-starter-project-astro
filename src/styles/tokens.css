@@ -179,6 +179,7 @@
   --size-icon-sm: 16px;
   --size-mark: 7px;          /* ромбик у мітці секції */
   --size-dot: 6px;           /* «живий» кружечок */
+  --size-dot-lg: 8px;        /* «живий» кружечок у дзвінку, що надходить (hero) */
   --border-width: 1px;
   --border-width-mark: 1.25px;
   --border-width-strong: 1.5px;  /* риски бургера і плюса у FAQ */
@@ -194,6 +195,7 @@
   --size-final-card-sm: 520px;   /* те саме на мобайлі */
   --size-final-panel: 560px;     /* ширина скляної панелі у фінальному блоці */
   --size-review-min: 300px;      /* мінімальна ширина картки відгуку */
+  --size-review-photo-sm: 240px; /* фото у «стопці» відгуків на мобайлі */
   --size-live-ui-body: 128px;    /* тіло картки дзвінка в hero */
   --size-call-card: 420px;       /* макс. ширина картки дзвінка в hero */
   --size-logo-cell: 96px;        /* висота клітинки логотипа */
@@ -210,6 +212,12 @@
   --size-sms-min: 280px;         /* мін. висота SMS-переписки */
   --size-wave: 14px;             /* висота «звукової хвилі» */
   --size-wave-bar: 2px;          /* ширина смужки хвилі */
+  --size-wave-lg: 28px;          /* велика хвиля в картці дзвінка (hero) */
+  --size-wave-bar-lg: 3px;       /* її смужка і проміжок */
+  --size-marquee-item: clamp(150px, 16vw, 214px); /* клітинка в бігучій стрічці логотипів */
+  --size-tab-lg: 52px;           /* вкладка у вертикальному списку (Features, десктоп з анімаціями) */
+  --size-typing-dot: 5px;        /* крапки «друкує…» */
+  --size-typing-gap: 3px;
 
   /* Шапка і мобільне меню */
   --size-header: 72px;           /* висота шапки */
@@ -220,6 +228,7 @@
   --opacity-hover: 0.6;          /* посилання при наведенні */
   --opacity-idle: 0.38;          /* неактивний крок «How it works» */
   --opacity-idle-hover: 0.8;     /* неактивний крок при наведенні */
+  --opacity-dim: 0.45;           /* неактивний екран у Features (v3) */
   --z-header: 40;
   --z-menu: 60;
 
@@ -233,6 +242,17 @@
   --duration-slow: 500ms;    /* підйом картки, стрілка в кнопці, бургер */
   --duration-calm: 600ms;    /* лінія під шапкою, таби (v3) */
   --duration-pulse: 2s;      /* пульс «живого» кружечка */
+  --duration-wave: 1s;       /* один «вдих» звукової хвилі */
+  --duration-fade-out: 400ms; /* картка кроку зникає (v3) */
+  --duration-settle: 800ms;   /* крок і сповіщення змінюють стан (v3) */
+  --duration-fade-in: 900ms;  /* картка кроку з'являється (v3) */
+  --duration-zoom: 2.4s;      /* фото в «How it works» ледь наближається на кожному кроці */
+  --duration-dim: 1.2s;       /* неактивний екран у Features м'яко тьмяніє (v3) */
+  --delay-card: 300ms;        /* нова картка чекає, поки стара зникне */
+  --delay-notif: 600ms;       /* між сповіщеннями в картці «Today» */
+  --duration-breathe: 24s;   /* фото квітки повільно «дихає» */
+  --duration-flow: 32s;      /* стрічка контактів у hero */
+  --delay-wave: 120ms;       /* зсув між смужками хвилі */
 
   --motion-press-scale: 0.98;  /* кнопка при натисканні */
   --motion-nudge: 3px;         /* стрілка зсувається при наведенні */

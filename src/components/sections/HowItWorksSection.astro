@@ -6,7 +6,8 @@
  * Десктоп: фото ліворуч (5 колонок) лишається на місці, кроки прокручуються праворуч (6 колонок).
  * Планшет: фото над кроками, не закріплене.
  * Мобайл: фото закріплене під шапкою, кроки прокручуються під ним в одну колонку.
- * Лінія прогресу, що заповнюється при скролі, — на етапі анімацій.
+ * З анімаціями (L2): активний крок обирається скролом, лінія прогресу заповнюється разом зі скролом,
+ * картка на фото м'яко змінюється, фото ледь наближається; клік по кроку плавно прокручує до нього.
  */
 import { Image } from 'astro:assets';
 import Badge from '../ui/Badge.astro';
@@ -42,8 +43,8 @@ const steps = [
 			</div>
 
 			<div class="hcard" data-card>
-				<div class="hcard__head"><b>Importing contacts</b><span class="label"><span class="num">1,284</span> / 1,284</span></div>
-				<div class="progress"><i></i></div>
+				<div class="hcard__head"><b>Importing contacts</b><span class="label"><span class="num" data-count="1284">1,284</span> / 1,284</span></div>
+				<div class="progress"><i data-progress></i></div>
 				<div class="chips">
 					<Badge icon="check">Google</Badge>
 					<Badge icon="check">Outlook</Badge>
@@ -59,15 +60,15 @@ const steps = [
 
 			<div class="hcard" data-card>
 				<div class="hcard__head"><b>Today</b><span class="label">9:02 am</span></div>
-				<div class="notif"><Icon name="phone" size="lg" /><span>First call answered<small>Daniel Osei · 1 min 42 s</small></span></div>
-				<div class="notif"><Icon name="calendar-check" size="lg" /><span>New booking<small>Cleaning · Thu 5:30 pm</small></span></div>
-				<div class="notif"><Icon name="chat-text" size="lg" /><span>Call summary ready<small>Sent to your inbox</small></span></div>
+				<div class="notif" style="--k:0"><Icon name="phone" size="lg" /><span>First call answered<small>Daniel Osei · 1 min 42 s</small></span></div>
+				<div class="notif" style="--k:1"><Icon name="calendar-check" size="lg" /><span>New booking<small>Cleaning · Thu 5:30 pm</small></span></div>
+				<div class="notif" style="--k:2"><Icon name="chat-text" size="lg" /><span>Call summary ready<small>Sent to your inbox</small></span></div>
 			</div>
 		</div>
 
 		<!-- Кроки -->
 		<div class="how__steps">
-			<span class="how__rail" aria-hidden="true"></span>
+			<span class="how__rail" aria-hidden="true"><i data-rail></i></span>
 			{
 				steps.map((step, i) => (
 					<div class:list={['step', { 'is-active': i === 0 }]} tabindex="0" role="button" aria-pressed={i === 0 ? 'true' : 'false'} data-step>
@@ -82,28 +83,79 @@ const steps = [
 </section>
 
 <script>
-	// Клік (або Enter / пробіл) по кроку: підсвітити крок і показати його картку на фото
+	import { onMotion, motionOn, gsap, ScrollTrigger, countUp, M } from '../../scripts/motion';
+
 	const steps = [...document.querySelectorAll<HTMLElement>('[data-step]')];
 	const cards = [...document.querySelectorAll<HTMLElement>('[data-card]')];
 	const counter = document.querySelector('[data-how-n]');
+	const visual = document.querySelector<HTMLElement>('[data-how-visual]');
+	let current = 0;
 
+	// Підсвітити крок і показати його картку на фото
 	const setStep = (index: number) => {
+		current = index;
 		steps.forEach((s, k) => {
 			s.classList.toggle('is-active', k === index);
 			s.setAttribute('aria-pressed', String(k === index));
 		});
 		cards.forEach((c, k) => c.classList.toggle('is-active', k === index));
 		if (counter) counter.textContent = `Step ${index + 1} of ${steps.length}`;
+		visual?.style.setProperty('--z', String(index));
 	};
 
+	// Без анімацій: клік (або Enter / пробіл) по кроку перемикає картку
 	steps.forEach((step, i) => {
-		step.addEventListener('click', () => setStep(i));
+		const pick = () => (motionOn() ? goTo?.(i) : setStep(i));
+		step.addEventListener('click', pick);
 		step.addEventListener('keydown', (e) => {
 			if (e.key === 'Enter' || e.key === ' ') {
 				e.preventDefault();
-				setStep(i);
+				pick();
 			}
 		});
+	});
+
+	let goTo: ((i: number) => void) | null = null;
+
+	onMotion(({ scrollToEl }) => {
+		/* L2 · картка «Importing contacts»: смужка заповнюється, число рахується */
+		const played = new Set<number>();
+		const playCard = (i: number) => {
+			if (played.has(i)) return; // кожна картка грає один раз
+			played.add(i);
+			const bar = cards[i].querySelector('[data-progress]');
+			const count = cards[i].querySelector<HTMLElement>('[data-count]');
+			if (bar) gsap.fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: M.countLong, ease: M.ease, delay: 0.3 });
+			if (count) countUp(count, Number(count.dataset.count), { dur: M.countLong });
+		};
+		cards.forEach((c, i) => {
+			const bar = c.querySelector('[data-progress]');
+			if (bar) gsap.set(bar, { scaleX: 0, transformOrigin: 'left center' });
+		});
+
+		/* L2 · активний крок — той, що перетинає середину екрана */
+		steps.forEach((s, i) =>
+			ScrollTrigger.create({
+				trigger: s,
+				start: 'top 55%',
+				end: 'bottom 55%',
+				onToggle: (self) => {
+					if (!self.isActive || i === current) return;
+					setStep(i);
+					playCard(i);
+				},
+			}),
+		);
+
+		/* L2 · лінія прогресу йде разом зі скролом */
+		const rail = document.querySelector('[data-rail]');
+		const list = document.querySelector('.how__steps');
+		if (rail && list)
+			gsap.fromTo(rail, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: list, start: 'top 60%', end: 'bottom 60%', scrub: true } });
+
+		// клік по кроку плавно прокручує до нього (крок стає активним сам)
+		goTo = (i) => scrollToEl(steps[i], -innerHeight * 0.45);
+		setStep(0);
 	});
 </script>
 
@@ -285,6 +337,46 @@ const steps = [
 		color: var(--color-text-muted);
 	}
 
+	/* ---------- L2 · м'яка зміна картки, фото ледь наближається ---------- */
+	:global(.anim-on) .how__visual :global(.how__cover) {
+		transform: scale(calc(1 + var(--z, 0) * 0.012));
+		transition: transform var(--duration-zoom) var(--ease-out);
+	}
+
+	:global(.anim-on) .hcard {
+		visibility: visible;
+		opacity: 0;
+		transform: translateY(var(--space-2));
+		pointer-events: none;
+		transition:
+			opacity var(--duration-fade-out) var(--ease-soft),
+			transform var(--duration-fade-out) var(--ease-soft);
+	}
+
+	:global(.anim-on) .hcard.is-active {
+		opacity: 1;
+		transform: none;
+		pointer-events: auto;
+		transition:
+			opacity var(--duration-fade-in) var(--ease-out) var(--delay-card),
+			transform var(--duration-fade-in) var(--ease-out) var(--delay-card);
+	}
+
+	/* сповіщення в картці «Today» приходять по одному */
+	:global(.anim-on) .notif {
+		opacity: 0;
+		transform: translateY(var(--space-2));
+		transition:
+			opacity var(--duration-settle) var(--ease-out),
+			transform var(--duration-settle) var(--ease-out);
+	}
+
+	:global(.anim-on) .hcard.is-active .notif {
+		opacity: 1;
+		transform: none;
+		transition-delay: calc(var(--delay-card) + var(--duration-fade-out) / 2 + var(--k) * var(--delay-notif));
+	}
+
 	/* ---------- Кроки (mobile-first: одна колонка) ---------- */
 	.how__steps {
 		position: relative;
@@ -300,6 +392,28 @@ const steps = [
 		left: 0;
 		width: var(--border-width);
 		background: var(--color-line);
+	}
+
+	/* L2 · заповнення лінії (керує скрол) */
+	.how__rail i {
+		position: absolute;
+		inset: 0;
+		background: var(--color-text);
+		transform: scaleY(0);
+		transform-origin: top;
+	}
+
+	/* без анімацій лінія не заповнюється — показуємо її тихою */
+	:global(html:not(.anim-on)) .how__rail i {
+		display: none;
+	}
+
+	:global(.anim-on) .step,
+	:global(.anim-on) .step::before {
+		transition:
+			opacity var(--duration-settle) var(--ease-soft),
+			background-color var(--duration-settle) var(--ease-soft),
+			box-shadow var(--duration-settle) var(--ease-soft);
 	}
 
 	.step {

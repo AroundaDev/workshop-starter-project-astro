@@ -53,6 +53,23 @@ const widths = [...new Set([Math.min(640, image.width), image.width])];
 		object-fit: cover;
 	}
 
+	/* L2 · фото повільно «дихає»: ледь збільшується й зсувається */
+	:global(.anim-on) .flower :global(img) {
+		animation: breathe var(--duration-breathe) ease-in-out infinite alternate;
+	}
+
+	@keyframes breathe {
+		0% {
+			transform: scale(1) translate(0, 0);
+		}
+		50% {
+			transform: scale(1.06) translate(-1.5%, 1%);
+		}
+		100% {
+			transform: scale(1.03) translate(1.5%, -1%);
+		}
+	}
+
 	.flower--sm :global(img) {
 		filter: blur(var(--blur-xs)) saturate(1.05);
 	}

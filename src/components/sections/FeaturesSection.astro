@@ -6,7 +6,9 @@
  * Статичний етап: вкладки перемикають панелі (видно одну).
  * Десктоп: екран ліворуч (7 колонок), дві картки праворуч (5 колонок).
  * Планшет і мобайл: усе одне під одним.
- * Закріплені вкладки зі скролом панелей — на етапі анімацій.
+ * З анімаціями (L2), десктоп: заголовок і вкладки закріплені ліворуч, екрани прокручуються праворуч;
+ * активний екран — той, що в середині, кожен один раз «програє» свою історію.
+ * З анімаціями, планшет і мобайл: вкладки ховаються, екрани йдуть списком і з'являються по черзі.
  */
 import Avatar from '../ui/Avatar.astro';
 import Badge from '../ui/Badge.astro';
@@ -14,6 +16,7 @@ import CalendarSlot from '../ui/CalendarSlot.astro';
 import ProductCard from '../ui/ProductCard.astro';
 import Tab from '../ui/Tab.astro';
 import TabList from '../ui/TabList.astro';
+import Wave from '../ui/Wave.astro';
 
 const tabs = ['Answers calls', 'Books appointments', 'Replies to texts', 'Follows up'];
 
@@ -62,7 +65,7 @@ const corners = [
 ---
 
 <section class="section features" id="features">
-	<div class="container">
+	<div class="container feat">
 		<div class="features__head" data-reveal>
 			<h2>One assistant, four jobs off your desk</h2>
 			<TabList label="What Nora does">
@@ -70,6 +73,7 @@ const corners = [
 			</TabList>
 		</div>
 
+		<div class="feat__panels">
 		{
 			sides.map((side, i) => (
 				<div class="panel" role="tabpanel" id={`panel-${i + 1}`} aria-labelledby={`tab-${i + 1}`} hidden={i !== 0} data-feature-panel>
@@ -81,14 +85,8 @@ const corners = [
 						{i === 0 && (
 							<ProductCard title="Incoming · Daniel Osei">
 								<span slot="aside" class="callmeta">
-									<span class="wave" aria-hidden="true">
-										<i />
-										<i />
-										<i />
-										<i />
-										<i />
-									</span>
-									<span class="label num">01:42</span>
+									<Wave />
+									<span class="label num" data-call-timer>01:42</span>
 								</span>
 								<div class="line"><span class="who">Caller</span><span>Hi, do you have anything for a cleaning this week? Ideally after work.</span></div>
 								<div class="line line--nora"><span class="who">Nora</span><span>Hi Daniel! I have Thursday at 5:30 or Friday at 6:00. Which works better?</span></div>
@@ -123,9 +121,9 @@ const corners = [
 								<div class="sms">
 									<time>Sun 9:14 pm</time>
 									<div class="bubble">Hi! Are you open on Monday? My dog needs her shots.</div>
-									<div class="bubble bubble--nora">Hi Priya, yes, we open at 8. Dr. Kim can see Luna at 10:15 or 2:40. Want one of those?</div>
+									<div class="bubble bubble--nora" data-type>Hi Priya, yes, we open at 8. Dr. Kim can see Luna at 10:15 or 2:40. Want one of those?</div>
 									<div class="bubble">10:15 please</div>
-									<div class="bubble bubble--nora">You’re booked for Mon 10:15. Bring her vaccination card if you have it.</div>
+									<div class="bubble bubble--nora" data-type>You’re booked for Mon 10:15. Bring her vaccination card if you have it.</div>
 								</div>
 							</ProductCard>
 						)}
@@ -154,7 +152,7 @@ const corners = [
 						</div>
 						<div class="panel__stat">
 							<div class="panel__big num">
-								{side.stat}
+								{/^\d+$/.test(side.stat) ? <span data-count={side.stat}>{side.stat}</span> : side.stat}
 								{side.unit && <span class="panel__unit">{side.unit}</span>}
 							</div>
 							<p>{side.note}</p>
@@ -163,29 +161,219 @@ const corners = [
 				</div>
 			))
 		}
+		</div>
 	</div>
 </section>
 
 <script>
-	// Вкладки: клік (або стрілки ←/→) показує свою панель, інші ховаються
+	import { onMotion, motionOn, gsap, ScrollTrigger, countUp, M } from '../../scripts/motion';
+
 	const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-feature-tab]')];
 	const panels = [...document.querySelectorAll<HTMLElement>('[data-feature-panel]')];
 
-	const select = (index: number) => {
+	const markTab = (index: number) =>
 		tabs.forEach((t, k) => {
 			t.setAttribute('aria-selected', String(k === index));
 			t.tabIndex = k === index ? 0 : -1;
 		});
+
+	// Без анімацій: вкладка показує свою панель, інші ховаються
+	const select = (index: number) => {
+		markTab(index);
 		panels.forEach((p, k) => (p.hidden = k !== index));
 	};
 
+	let goTo: ((i: number) => void) | null = null;
+	const pick = (i: number) => (motionOn() && goTo ? goTo(i) : select(i));
+
 	tabs.forEach((tab, i) => {
-		tab.addEventListener('click', () => select(i));
+		tab.addEventListener('click', () => pick(i));
 		tab.addEventListener('keydown', (e) => {
 			if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
 			const next = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
-			select(next);
+			pick(next);
 			tabs[next].focus();
+		});
+	});
+
+	/* ================= L2 · Features: закріплені вкладки, екрани по черзі «програють» історію ================= */
+	const PLAY = {
+		step: 0.75, // між рядками в екрані
+		listStart: 0.4, // пункти списку праворуч
+		listStep: 0.2,
+		think: 0.9, // Nora «друкує…» перед відповіддю
+		typing: 0.03, // секунд на літеру
+		smsThink: 1.1,
+		smsGap: 0.7,
+		swap: 1.2, // «Texting…» → фінальна мітка
+		swapFade: 0.35, // мітка зникає перед заміною
+		count: 1.6, // лічильник у темній картці
+		glide: 1.6, // прокрутка до екрана після кліку на вкладку
+	};
+	const sleep = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
+	const DOTS = '<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+	onMotion(({ scrollToEl, lenis }) => {
+		const SEQ = '.line, .ui-foot, .cal .slot, .queue li, .panel__text li';
+		const store = new Map<Element, string>();
+		panels.forEach((p) => {
+			p.hidden = false;
+			p.querySelectorAll('.line--nora > span:last-child, .bubble').forEach((el) => store.set(el, el.textContent ?? ''));
+			p.querySelectorAll(SEQ).forEach((el) => el.classList.add('seq'));
+		});
+
+		let playId = 0;
+		let timer = 0;
+
+		// друк по літері; якщо історію перервано — одразу весь текст
+		const typeInto = async (el: Element, text: string, alive: () => boolean) => {
+			el.textContent = '';
+			for (const ch of text) {
+				if (!alive()) {
+					el.textContent = text;
+					return;
+				}
+				el.textContent += ch;
+				await sleep(ch === ' ' ? PLAY.typing * 0.6 : PLAY.typing);
+			}
+		};
+
+		const playPanel = async (p: HTMLElement) => {
+			const my = ++playId;
+			const alive = () => my === playId;
+			clearInterval(timer);
+			const all = [...p.querySelectorAll<HTMLElement>('.seq')];
+			const finish = () => {
+				all.forEach((x) => x.classList.add('on'));
+				p.querySelectorAll('.line--nora > span:last-child').forEach((n) => (n.textContent = store.get(n) ?? ''));
+			};
+			all.forEach((el) => el.classList.remove('on'));
+			all.filter((el) => el.matches('.panel__text li')).forEach((el, k) => setTimeout(() => el.classList.add('on'), (PLAY.listStart + k * PLAY.listStep) * 1000));
+			const newLabels = [...p.querySelectorAll<HTMLElement>('.slot--new small')];
+			newLabels.forEach((el) => (el.style.opacity = '0'));
+
+			/* L1 · лічильник у темній картці */
+			const num = p.querySelector<HTMLElement>('[data-count]');
+			if (num) countUp(num, Number(num.dataset.count), { dur: PLAY.count });
+
+			// екран 1: таймер дзвінка йде щосекунди
+			const clock = p.querySelector('[data-call-timer]');
+			if (clock) {
+				let sec = 88;
+				const show = () => (clock.textContent = '0' + Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0'));
+				show();
+				timer = window.setInterval(() => {
+					sec++;
+					show();
+				}, 1000);
+			}
+
+			// екран 3: SMS-переписка, Nora «друкує»
+			const bubbles = [...p.querySelectorAll<HTMLElement>('.sms .bubble')];
+			if (bubbles.length) {
+				bubbles.forEach((b) => {
+					b.style.display = 'none';
+					b.classList.remove('is-new');
+				});
+				for (const b of bubbles) {
+					if (!alive()) {
+						bubbles.forEach((x) => {
+							x.style.display = '';
+							x.textContent = store.get(x) ?? '';
+						});
+						return;
+					}
+					if (b.hasAttribute('data-type')) {
+						const t = document.createElement('div');
+						t.className = 'bubble-typing is-new';
+						t.innerHTML = DOTS;
+						b.before(t);
+						await sleep(PLAY.smsThink);
+						t.remove();
+						b.style.display = '';
+						b.classList.add('is-new');
+						await typeInto(b, store.get(b) ?? '', alive);
+					} else {
+						await sleep(PLAY.smsGap);
+						b.style.display = '';
+						b.classList.add('is-new');
+					}
+					await sleep(PLAY.smsGap);
+				}
+			}
+
+			// рядки екрана по черзі; репліки Nora — спершу «…», потім друк
+			for (const el of all.filter((x) => !x.matches('.panel__text li'))) {
+				if (!alive()) return finish();
+				const nora = el.matches('.line--nora') ? el.querySelector('span:last-child') : null;
+				if (nora) nora.innerHTML = DOTS;
+				el.classList.add('on');
+				if (nora) {
+					await sleep(PLAY.think);
+					await typeInto(nora, store.get(nora) ?? '', alive);
+				}
+				// екран 4: мітка спершу «Texting…», потім фінальний статус
+				const tag = el.matches('.queue li') ? el.querySelector<HTMLElement>('.tagbox') : null;
+				if (tag) {
+					const final = tag.dataset.final ?? tag.textContent ?? '';
+					tag.dataset.final = final;
+					tag.textContent = 'Texting…';
+					setTimeout(() => {
+						tag.classList.add('is-swap');
+						setTimeout(() => {
+							tag.textContent = final;
+							tag.classList.remove('is-swap');
+						}, PLAY.swapFade * 1000);
+					}, PLAY.swap * 1000);
+				}
+				await sleep(PLAY.step);
+			}
+			newLabels.forEach((el) => (el.style.opacity = '1'));
+		};
+
+		let current = -1;
+		const played = new Set<number>();
+		const activate = (i: number) => {
+			if (i === current) return;
+			current = i;
+			markTab(i);
+			panels.forEach((p, k) => p.classList.toggle('is-active', k === i));
+			if (played.has(i)) return; // кожен екран грає один раз; при поверненні — готовий стан
+			played.add(i);
+			playPanel(panels[i]);
+		};
+
+		const mm = gsap.matchMedia();
+		/* L2 · десктоп: вкладки закріплені, активний екран — той, що в середині екрана */
+		mm.add('(min-width: 1024px)', () => {
+			const triggers = panels.map((p, i) =>
+				ScrollTrigger.create({ trigger: p, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && activate(i) }),
+			);
+			goTo = (i) => (lenis ? lenis.scrollTo(panels[i], { offset: -innerHeight * 0.25, duration: PLAY.glide, force: true }) : scrollToEl(panels[i]));
+			activate(0);
+			return () => {
+				triggers.forEach((t) => t.kill());
+				goTo = null;
+				current = -1;
+			};
+		});
+		/* L2 · планшет і мобайл: екрани списком, кожен з'являється, коли доходить черга */
+		mm.add('(max-width: 1023px)', () => {
+			const tweens = panels.map((p, i) =>
+				gsap.fromTo(p, { autoAlpha: 0, y: M.rise }, {
+					autoAlpha: 1,
+					y: 0,
+					duration: M.reveal,
+					scrollTrigger: { trigger: p, start: 'top 85%', once: true, onEnter: () => activate(i) },
+				}),
+			);
+			return () => {
+				tweens.forEach((t) => {
+					t.scrollTrigger?.kill();
+					t.kill();
+				});
+				gsap.set(panels, { clearProps: 'all' });
+			};
 		});
 	});
 </script>
@@ -339,22 +527,6 @@ const corners = [
 		gap: var(--space-3);
 	}
 
-	/* «звукова хвиля» у спокої; рух — на етапі анімацій */
-	.wave {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--size-wave-bar);
-		height: var(--size-wave);
-	}
-
-	.wave i {
-		width: var(--size-wave-bar);
-		height: 100%;
-		border-radius: var(--radius-xs);
-		background: var(--color-text);
-		transform: scaleY(0.3);
-	}
-
 	.line {
 		display: grid;
 		grid-template-columns: var(--size-speaker-sm) 1fr;
@@ -465,5 +637,195 @@ const corners = [
 		display: block;
 		font-size: var(--font-size-label);
 		color: var(--color-text-muted);
+	}
+	/* ================= L2 · анімації (працюють лише коли увімкнені) ================= */
+
+	/* планшет і мобайл: вкладки не потрібні, екрани йдуть списком */
+	:global(.anim-on) .features__head :global(.tabs) {
+		display: none;
+	}
+
+	:global(.anim-on) .feat__panels {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-8);
+		margin-top: var(--space-8);
+	}
+
+	:global(.anim-on) .panel {
+		margin-top: 0;
+	}
+
+	/* десктоп: заголовок і вкладки закріплені ліворуч, екрани праворуч */
+	@media (min-width: 1024px) {
+		:global(.anim-on) .feat {
+			display: grid;
+			grid-template-columns: repeat(12, minmax(0, 1fr));
+			column-gap: var(--col-gap);
+			align-items: start;
+		}
+
+		:global(.anim-on) .features__head {
+			grid-column: 1 / span 4;
+			position: sticky;
+			top: calc(var(--size-header) + var(--space-7));
+			flex-direction: column;
+			align-items: flex-start;
+			gap: var(--space-6);
+		}
+
+		/* вкладки — окремі «пігулки» без ліній, активна з крапкою (v3) */
+		:global(.anim-on) .features__head :global(.tabs) {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+			gap: var(--space-2);
+			width: 100%;
+			padding: 0;
+			border-radius: 0;
+			background: transparent;
+			overflow: visible;
+		}
+
+		:global(.anim-on) .features__head :global(.tab) {
+			justify-content: flex-start;
+			height: var(--size-tab-lg);
+			padding: 0 var(--space-5);
+			background: var(--color-surface);
+		}
+
+		:global(.anim-on) .features__head :global(.tab::after) {
+			content: '';
+			position: relative;
+			margin-left: auto;
+			width: var(--size-dot);
+			height: var(--size-dot);
+			border-radius: 50%;
+			background: var(--color-text);
+			opacity: 0;
+			transition: opacity var(--duration-calm) var(--ease-p3);
+		}
+
+		:global(.anim-on) .features__head :global(.tab[aria-selected='true']::after) {
+			opacity: 1;
+		}
+
+		:global(.anim-on) .feat__panels {
+			grid-column: 6 / span 7;
+			gap: var(--space-11);
+			margin-top: 0;
+			padding-bottom: var(--space-9);
+		}
+
+		:global(.anim-on) .panel {
+			grid-template-columns: minmax(0, 1fr);
+			opacity: var(--opacity-dim);
+			transition: opacity var(--duration-dim) var(--ease-soft);
+		}
+
+		:global(.anim-on) .panel.is-active {
+			opacity: 1;
+		}
+
+		:global(.anim-on) .panel__ui {
+			grid-column: 1 / -1;
+			min-height: var(--size-card-min-sm);
+		}
+
+		:global(.anim-on) .panel__side {
+			grid-column: 1 / -1;
+			grid-template-columns: 1fr 1fr;
+			grid-template-rows: none;
+		}
+	}
+
+	/* рядки екрана з'являються по черзі */
+	.panel :global(.seq) {
+		opacity: 0;
+		transform: translateY(var(--space-2));
+		transition:
+			opacity var(--duration-settle) var(--ease-out),
+			transform var(--duration-settle) var(--ease-out);
+	}
+
+	.panel :global(.slot.seq) {
+		transform: scale(0.97);
+	}
+
+	.panel :global(.seq.on) {
+		opacity: 1;
+		transform: none;
+	}
+
+	.panel :global(.slot--new small) {
+		transition: opacity var(--duration-fade-out);
+	}
+
+	.panel :global(.tagbox) {
+		transition: opacity var(--duration-base);
+	}
+
+	.panel :global(.tagbox.is-swap) {
+		opacity: 0;
+	}
+
+	/* «друкує…»: три крапки */
+	.panel :global(.dots) {
+		display: inline-flex;
+		gap: var(--size-typing-gap);
+	}
+
+	.panel :global(.dots i) {
+		width: var(--size-typing-dot);
+		height: var(--size-typing-dot);
+		border-radius: 50%;
+		background: currentColor;
+		animation: typing var(--duration-wave) var(--ease-soft) infinite;
+	}
+
+	.panel :global(.dots i:nth-child(2)) {
+		animation-delay: 0.15s;
+	}
+
+	.panel :global(.dots i:nth-child(3)) {
+		animation-delay: 0.3s;
+	}
+
+	@keyframes typing {
+		0%,
+		60%,
+		100% {
+			opacity: 0.25;
+			transform: translateY(0);
+		}
+		30% {
+			opacity: 1;
+			transform: translateY(calc(-1 * var(--size-wave-bar)));
+		}
+	}
+
+	/* бульбашка «друкує…» і нові повідомлення */
+	.sms :global(.bubble-typing) {
+		align-self: flex-end;
+		padding: var(--space-2) var(--space-3);
+		border-radius: var(--radius-md);
+		background: var(--color-surface);
+		color: var(--color-text-muted);
+		line-height: var(--line-height-bubble);
+	}
+
+	.sms :global(.is-new) {
+		animation: bubble-in var(--duration-settle) var(--ease-out) both;
+	}
+
+	@keyframes bubble-in {
+		from {
+			opacity: 0;
+			transform: translateY(var(--space-3));
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
 	}
 </style>
